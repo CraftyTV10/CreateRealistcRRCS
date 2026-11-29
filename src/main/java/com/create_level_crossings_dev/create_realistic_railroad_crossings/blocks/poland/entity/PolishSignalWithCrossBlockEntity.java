@@ -169,14 +169,14 @@ public class PolishSignalWithCrossBlockEntity extends FootRotatableBlockEntity {
 	}
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
         CompoundTag tag = new CompoundTag();
         saveAdditional(tag, registries);
         return tag;
     }
 
     @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
+	public void handleUpdateTag(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         loadAdditional(tag, registries);
     }
 
