@@ -64,7 +64,7 @@ runs {
     configureEach {
         systemProperty 'forge.logging.markers', 'REGISTRIES'
 
-        systemProperty 'forge.logging.console.level', 'debug'
+        systemProperty 'forge.logging.console.level', 'trace'
 
         workingDirectory project.layout.projectDirectory.dir('run').dir(name)
 

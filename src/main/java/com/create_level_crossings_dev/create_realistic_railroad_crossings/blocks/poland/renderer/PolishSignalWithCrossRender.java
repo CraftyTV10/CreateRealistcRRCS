@@ -1,3 +1,4 @@
+
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.renderer;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishSignalWithCrossBlockEntity;
@@ -16,116 +17,132 @@ import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 
-public class PolishSignalWithCrossRender implements BlockEntityRenderer<PolishSignalWithCrossBlockEntity> {
+public class PolishSignalWithCrossRender
+        implements BlockEntityRenderer<PolishSignalWithCrossBlockEntity> {
 
-    private static final long QUAD_RANDOM_SEED = 42L;
+    private static final long RANDOM_SEED = 42L;
 
-    public PolishSignalWithCrossRender(BlockEntityRendererProvider.Context context) {
+    public PolishSignalWithCrossRender(
+            BlockEntityRendererProvider.Context context
+    ) {
     }
 
     @Override
     public void render(
-            PolishSignalWithCrossBlockEntity blockEntity,
+            @NotNull PolishSignalWithCrossBlockEntity blockEntity,
             float partialTick,
             PoseStack poseStack,
-            MultiBufferSource bufferSource,
+            @NotNull MultiBufferSource bufferSource,
             int packedLight,
             int packedOverlay
     ) {
         BlockState state = blockEntity.getBlockState();
-        BakedModel model = Minecraft.getInstance()
-                .getBlockRenderer()
+
+        Minecraft minecraft = Minecraft.getInstance();
+
+        BakedModel model = minecraft.getBlockRenderer()
                 .getBlockModel(state);
 
         RenderType renderType = ItemBlockRenderTypes.getRenderType(state, false);
+
         VertexConsumer consumer = bufferSource.getBuffer(renderType);
-        RandomSource random = RandomSource.create();
 
         poseStack.pushPose();
-        for (Direction direction : Direction.values()) {
-            renderQuadsForFace(
-                    blockEntity, model, state, direction, random,
-                    consumer, poseStack, packedLight, packedOverlay
+
+        try {
+            for (Direction direction : Direction.values()) {
+                renderDirection(
+                        blockEntity,
+                        model,
+                        state,
+                        direction,
+                        consumer,
+                        poseStack,
+                        packedLight,
+                        packedOverlay
+                );
+            }
+
+            // Render unculled quads.
+            renderDirection(
+                    blockEntity,
+                    model,
+                    state,
+                    null,
+                    consumer,
+                    poseStack,
+                    packedLight,
+                    packedOverlay
             );
+        } finally {
+            poseStack.popPose();
         }
-
-        renderQuadsForFace(
-                blockEntity, model, state, null, random,
-                consumer, poseStack, packedLight, packedOverlay
-        );
-
-        poseStack.popPose();
     }
 
-    private static void renderQuadsForFace(
+    private void renderDirection(
             PolishSignalWithCrossBlockEntity blockEntity,
             BakedModel model,
             BlockState state,
             Direction direction,
-            RandomSource random,
             VertexConsumer consumer,
             PoseStack poseStack,
             int packedLight,
             int packedOverlay
     ) {
-        random.setSeed(QUAD_RANDOM_SEED);
+        RandomSource random = RandomSource.create();
+        random.setSeed(RANDOM_SEED);
 
-        boolean quadsRotated = RotationRenderHelper.rotateQuads(
+        boolean rotated = RotationRenderHelper.rotateQuads(
                 blockEntity,
                 model,
                 state,
                 direction,
                 random,
-                quad -> renderTintedQuad(
-                        blockEntity, state, quad, consumer,
-                        poseStack, packedLight, packedOverlay
+                quad -> renderQuad(
+                        quad,
+                        consumer,
+                        poseStack,
+                        packedLight,
+                        packedOverlay
                 )
         );
 
-        if (quadsRotated) {
-            return;
-        }
+        // No configured rotation: render the original quads.
+        if (!rotated) {
+            random.setSeed(RANDOM_SEED);
 
-        // If FootLib has no active rotation for this block, render the
-        // original quads through the same content-mod tint path.
-        random.setSeed(QUAD_RANDOM_SEED);
-        for (BakedQuad quad : model.getQuads(state, direction, random)) {
-            renderTintedQuad(
-                    blockEntity, state, quad, consumer,
-                    poseStack, packedLight, packedOverlay
-            );
+            for (BakedQuad quad : model.getQuads(
+                    state,
+                    direction,
+                    random
+            )) {
+                renderQuad(
+                        quad,
+                        consumer,
+                        poseStack,
+                        packedLight,
+                        packedOverlay
+                );
+            }
         }
     }
 
-    private static void renderTintedQuad(
-            PolishSignalWithCrossBlockEntity blockEntity,
-            BlockState state,
+    private void renderQuad(
             BakedQuad quad,
             VertexConsumer consumer,
             PoseStack poseStack,
             int packedLight,
             int packedOverlay
     ) {
-        int tint = CRRCBlockColors.getDualLightColor(
-                state,
-                blockEntity.getLevel(),
-                blockEntity.getBlockPos(),
-                quad.getTintIndex()
-        );
-
-        float red = ((tint >> 16) & 0xFF) / 255.0F;
-        float green = ((tint >> 8) & 0xFF) / 255.0F;
-        float blue = (tint & 0xFF) / 255.0F;
-
-        // putBulkData multiplies the supplied tint with the quad's
-        // original per-vertex colours, preserving model shading.
         consumer.putBulkData(
                 poseStack.last(),
                 quad,
-                red,
-                green,
-                blue,
+                1.0F,
+                1.0F,
+                1.0F,
+                1.0F,
                 packedLight,
                 packedOverlay
         );

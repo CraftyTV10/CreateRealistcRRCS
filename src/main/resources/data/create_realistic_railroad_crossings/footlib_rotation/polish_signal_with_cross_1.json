@@ -16,10 +16,7 @@
     "interpolation_ticks": 10,
     "rotation_step_degrees": 1,
     "allowed_axes": [
-      "x",
-      "y",
-      "z",
-      "w"
+      "y"
     ]
   }
 }
