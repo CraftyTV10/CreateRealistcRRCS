@@ -43,12 +43,10 @@ public class PolishSignalWithCrossRender implements BlockEntityRenderer<PolishSi
         RandomSource random = RandomSource.create();
 
         poseStack.pushPose();
-        boolean rotated = RotationRenderHelper.apply(poseStack, blockEntity);
-
         for (Direction direction : Direction.values()) {
             renderQuadsForFace(
                     blockEntity, model, state, direction, random,
-                    consumer, poseStack, packedLight, packedOverlay, rotated
+                    consumer, poseStack, packedLight, packedOverlay
             );
         }
 
@@ -69,8 +67,7 @@ public class PolishSignalWithCrossRender implements BlockEntityRenderer<PolishSi
             VertexConsumer consumer,
             PoseStack poseStack,
             int packedLight,
-            int packedOverlay,
-            boolean poseRotated
+            int packedOverlay
     ) {
         random.setSeed(QUAD_RANDOM_SEED);
 
