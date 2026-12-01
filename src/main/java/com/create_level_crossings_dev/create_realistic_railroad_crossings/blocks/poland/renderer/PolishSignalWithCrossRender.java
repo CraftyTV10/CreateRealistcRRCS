@@ -2,6 +2,7 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.renderer;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishSignalWithCrossBlockEntity;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.model.render.color.CRRCBlockColors;
 import com.footdablit2310.footlib.api.rotation.RotationRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
