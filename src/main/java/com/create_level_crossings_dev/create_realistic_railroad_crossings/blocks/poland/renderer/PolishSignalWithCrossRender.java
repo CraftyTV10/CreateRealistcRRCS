@@ -52,7 +52,7 @@ public class PolishSignalWithCrossRender implements BlockEntityRenderer<PolishSi
 
         renderQuadsForFace(
                 blockEntity, model, state, null, random,
-                consumer, poseStack, packedLight, packedOverlay, rotated
+                consumer, poseStack, packedLight, packedOverlay
         );
 
         poseStack.popPose();
