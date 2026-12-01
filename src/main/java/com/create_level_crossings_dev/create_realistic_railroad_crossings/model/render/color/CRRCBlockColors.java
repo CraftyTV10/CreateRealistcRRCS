@@ -67,7 +67,7 @@ public final class CRRCBlockColors {
 
 	private CRRCBlockColors() {}
 
-	private static int getDualLightColor(
+	public static int getDualLightColor(
 		@NonNull BlockState state,
 		@Nullable BlockAndTintGetter level,
 		@Nullable BlockPos pos,
