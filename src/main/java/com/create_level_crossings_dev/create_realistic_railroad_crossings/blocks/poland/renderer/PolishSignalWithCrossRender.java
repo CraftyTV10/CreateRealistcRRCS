@@ -101,6 +101,8 @@ public class PolishSignalWithCrossRender
                 direction,
                 random,
                 quad -> renderQuad(
+                        blockEntity,
+                        state,
                         quad,
                         consumer,
                         poseStack,
@@ -119,6 +121,8 @@ public class PolishSignalWithCrossRender
                     random
             )) {
                 renderQuad(
+                        blockEntity,
+                        state,
                         quad,
                         consumer,
                         poseStack,
@@ -130,19 +134,33 @@ public class PolishSignalWithCrossRender
     }
 
     private void renderQuad(
+            PolishSignalWithCrossBlockEntity blockEntity,
+            BlockState state,
             BakedQuad quad,
             VertexConsumer consumer,
             PoseStack poseStack,
             int packedLight,
             int packedOverlay
     ) {
+        int tint = CRRCBlockColors.getDualLightColor(
+                state,
+                blockEntity.getLevel(),
+                blockEntity.getBlockPos(),
+                quad.getTintIndex()
+        );
+
+        float red = ((tint >> 16) & 0xFF) / 255.0F;
+        float green = ((tint >> 8) & 0xFF) / 255.0F;
+        float blue = (tint & 0xFF) / 255.0F;
+        float alpha = ((tint >>> 24) & 0xFF) / 255.0F;
+
         consumer.putBulkData(
                 poseStack.last(),
                 quad,
-                1.0F,
-                1.0F,
-                1.0F,
-                1.0F,
+                red,
+                green,
+                blue,
+                alpha,
                 packedLight,
                 packedOverlay
         );
