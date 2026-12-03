@@ -11,6 +11,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public class PolishGateBlockEntity extends FootAnimatedBlockEntity {
 
     private static final int MIN_ANIMATION_TICKS = 100;
+    private static final String OPEN_ANIMATION = "Otwarcie";
+    private static final String CLOSE_ANIMATION = "Zamykanie";
 
     private int animationCooldown;
     private boolean initialized;
@@ -40,6 +42,7 @@ public class PolishGateBlockEntity extends FootAnimatedBlockEntity {
     /**
      * Both Polish gate variants use the same FootLib animation names.
      * Each block has its own animation JSON because their model geometry differs.
+     * POWERED=false is the default open state; POWERED=true means closed.
      */
     private static void tickAnimation(
             BlockState state,
@@ -69,8 +72,9 @@ public class PolishGateBlockEntity extends FootAnimatedBlockEntity {
             return;
         }
 
-        // POWERED=true closes the gate; POWERED=false opens it.
-        String animationName = blockEntity.pendingPowered ? "Zamykanie" : "Otwarcie";
+        String animationName = blockEntity.pendingPowered
+                ? CLOSE_ANIMATION
+                : OPEN_ANIMATION;
 
         if (AnimationAPI.play(blockEntity, animationName)) {
             blockEntity.animatedPowered = blockEntity.pendingPowered;
