@@ -1,11 +1,12 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.renderer;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishGateBlockEntity;
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.footdablit2310.footlib.api.animation.FootAnimatedBlockEntityRenderer;
 import com.footdablit2310.footlib.api.rotation.RotationRenderHelper;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import org.jetbrains.annotations.NotNull;
 
 public class PolishGateRender extends FootAnimatedBlockEntityRenderer<PolishGateBlockEntity> {
 
@@ -15,10 +16,10 @@ public class PolishGateRender extends FootAnimatedBlockEntityRenderer<PolishGate
 
     @Override
     public void render(
-            PolishGateBlockEntity blockEntity,
+            @NotNull PolishGateBlockEntity blockEntity,
             float partialTick,
             PoseStack poseStack,
-            MultiBufferSource bufferSource,
+            @NotNull MultiBufferSource bufferSource,
             int packedLight,
             int packedOverlay
     ) {

@@ -11,8 +11,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public class PolishGateBlockEntity extends FootAnimatedBlockEntity {
 
     private static final int MIN_ANIMATION_TICKS = 100;
-    private static final String OPEN_ANIMATION = "Otwarcie";
-    private static final String CLOSE_ANIMATION = "Zamykanie";
+    private static final String OPEN_ANIMATION = "otwarcie";
+    private static final String CLOSE_ANIMATION = "zamykanie";
 
     private int animationCooldown;
     private boolean initialized;

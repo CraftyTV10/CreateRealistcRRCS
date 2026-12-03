@@ -1,0 +1,314 @@
+{
+  "anchors": {
+    "silnik": {
+      "parent": null,
+      "pivot": [
+        0.5625,
+        0.5625,
+        0.6875
+      ],
+      "parts": [
+        0
+      ]
+    },
+    "szlaban": {
+      "parent": null,
+      "pivot": [
+        0.53125,
+        0.8125,
+        0.5
+      ],
+      "parts": [
+        1
+      ]
+    },
+    "szlaban/stopka": {
+      "parent": "szlaban",
+      "pivot": [
+        0.41375,
+        5.595,
+        0.5
+      ],
+      "parts": [
+        2
+      ]
+    }
+  },
+  "animations": {
+    "otwarcie": {
+      "duration": 3.75,
+      "end_state": "hold",
+      "tracks": {
+        "szlaban": [
+          {
+            "time": 0,
+            "rotation": [
+              0,
+              0,
+              90
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 2.75,
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          }
+        ],
+        "szlaban/stopka": [
+          {
+            "time": 0,
+            "rotation": [
+              0,
+              0,
+              -90
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.5,
+            "rotation": [
+              -7.7589,
+              19.3164,
+              10.1256
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 2.75,
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "catmull_rom"
+          }
+        ]
+      }
+    },
+    "zamykanie": {
+      "duration": 4.25,
+      "end_state": "hold",
+      "tracks": {
+        "szlaban": [
+          {
+            "time": 0,
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 2.75,
+            "rotation": [
+              0,
+              0,
+              90
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 2.79167,
+            "rotation": [
+              0,
+              0,
+              90
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 3.125,
+            "rotation": [
+              0,
+              0,
+              87.5
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "catmull_rom"
+          },
+          {
+            "time": 3.375,
+            "rotation": [
+              0,
+              0,
+              87.5
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "catmull_rom"
+          },
+          {
+            "time": 3.875,
+            "rotation": [
+              0,
+              0,
+              90
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "catmull_rom"
+          }
+        ],
+        "szlaban/stopka": [
+          {
+            "time": 0,
+            "rotation": [
+              0,
+              0,
+              0
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 1,
+            "rotation": [
+              0,
+              0,
+              -15.1
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 1.83333,
+            "rotation": [
+              0,
+              0,
+              -46.02
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 2.75,
+            "rotation": [
+              0,
+              0,
+              -90
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 3.125,
+            "rotation": [
+              0,
+              0,
+              -87.5
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          },
+          {
+            "time": 3.875,
+            "rotation": [
+              0,
+              0,
+              -90
+            ],
+            "translation": [
+              0,
+              0,
+              0
+            ],
+            "easing": "linear",
+            "interpolation": "linear"
+          }
+        ]
+      }
+    }
+  }
+}

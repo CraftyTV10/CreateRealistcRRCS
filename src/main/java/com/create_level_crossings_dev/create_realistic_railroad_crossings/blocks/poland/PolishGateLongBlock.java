@@ -3,10 +3,10 @@ package com.create_level_crossings_dev.create_realistic_railroad_crossings.block
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishGateBlockEntity;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
+import com.footdablit2310.footlib.api.generic_base.block.FootRotatableBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -18,32 +18,24 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 
-import static com.footdablit2310.footlib.api.common.hitbox.VoxelShapeRotationUtil.rotateShape;
-
-public class PolishGateLongBlock extends Block implements EntityBlock {
+public class PolishGateLongBlock extends FootRotatableBlock implements EntityBlock {
 
     public static final BooleanProperty POWERED = Objects.requireNonNull(BlockStateProperties.POWERED);
-    public static final DirectionProperty FACING = Objects.requireNonNull(BlockStateProperties.HORIZONTAL_FACING);
 
     public PolishGateLongBlock(Properties properties) {
         super(properties);
 
-        registerDefaultState(this.stateDefinition.any()
-                .setValue(POWERED, false)
-                .setValue(FACING, Direction.NORTH));
+        registerDefaultState(this.stateDefinition.any().setValue(POWERED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.@NotNull Builder<Block, BlockState> builder) {
-        builder.add(POWERED, FACING);
+        builder.add(POWERED);
     }
 
     @Override
@@ -84,6 +76,11 @@ public class PolishGateLongBlock extends Block implements EntityBlock {
     }
 
     @Override
+    public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack, (short) 180, (short) 180);
+    }
+
+    @Override
     protected void onPlace(
             @NotNull BlockState state,
             @NotNull Level level,
@@ -106,13 +103,6 @@ public class PolishGateLongBlock extends Block implements EntityBlock {
         }
     }
 
-    @Override
-    public BlockState getStateForPlacement(@NotNull BlockPlaceContext context) {
-        return this.defaultBlockState()
-                .setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(POWERED, false);
-    }
-
     private static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
             BlockEntityType<A> type,
             BlockEntityType<E> checkedType,
@@ -131,23 +121,4 @@ public class PolishGateLongBlock extends Block implements EntityBlock {
     }
 
     //TODO: Fix hitboxes
-    private static final VoxelShape BASE_SHAPE = Block.box(0, 0, 0, 16, 16, 16);
-
-    @Override
-    public @NotNull VoxelShape getShape(
-            @NotNull BlockState state,
-            @NotNull BlockGetter level,
-            @NotNull BlockPos pos,
-            @NotNull CollisionContext context) {
-        return rotateShape(state.getValue(FACING), BASE_SHAPE);
-    }
-
-    @Override
-    public @NotNull VoxelShape getCollisionShape(
-            @NotNull BlockState state,
-            @NotNull BlockGetter level,
-            @NotNull BlockPos pos,
-            @NotNull CollisionContext context) {
-        return rotateShape(state.getValue(FACING), BASE_SHAPE);
-    }
 }
