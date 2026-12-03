@@ -15,7 +15,32 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
 public class PolishSignalWithCrossBlockEntity extends FootRotatableBlockEntity {
+
+	//Tinting
+	public static final int LIGHT_OFF = 0xFF690000;
+	public static final int LIGHT_DIM = 0xFFB40000;
+	public static final int LIGHT_ON = 0xFFFF0000;
+
+	public static final Map<DualLightStatus, int[]> LIGHT_TINTS;
+
+	static {
+		Map<DualLightStatus, int[]> tints = new EnumMap<>(DualLightStatus.class);
+
+		tints.put(DualLightStatus.BOTH_OFF, new int[]{LIGHT_OFF, LIGHT_OFF});
+		tints.put(DualLightStatus.LEFT_LIGHT_DIM, new int[]{LIGHT_DIM, LIGHT_OFF});
+		tints.put(DualLightStatus.LEFT_LIGHT_ON, new int[]{LIGHT_ON, LIGHT_OFF});
+		tints.put(DualLightStatus.RIGHT_LIGHT_DIM, new int[]{LIGHT_OFF, LIGHT_DIM});
+		tints.put(DualLightStatus.RIGHT_LIGHT_ON, new int[]{LIGHT_OFF, LIGHT_ON});
+		tints.put(DualLightStatus.BOTH_DIM, new int[]{LIGHT_DIM, LIGHT_DIM});
+		tints.put(DualLightStatus.BOTH_ON, new int[]{LIGHT_ON, LIGHT_ON});
+
+		LIGHT_TINTS = Collections.unmodifiableMap(tints);
+	}
 
 	private boolean audioOn = false;
 
