@@ -55,9 +55,9 @@ public class PolishGateRender extends GeoBlockRenderer<PolishGateBlockEntity> {
     protected void rotateBlock(Direction facing, PoseStack poseStack) {
         switch (facing) {
             case SOUTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180));
-            case WEST -> poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90));
-            case NORTH -> poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(0));
-            case EAST -> poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(270));
+            case WEST -> poseStack.mulPose(Axis.YP.rotationDegrees(90));
+            case NORTH -> poseStack.mulPose(Axis.YP.rotationDegrees(0));
+            case EAST -> poseStack.mulPose(Axis.YP.rotationDegrees(270));
         }
 
         // Preserve the long gate's existing quaternion rotation and offset.
