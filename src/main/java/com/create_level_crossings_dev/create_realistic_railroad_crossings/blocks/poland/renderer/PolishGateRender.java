@@ -4,6 +4,7 @@ import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishGateBlockEntity;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.model.PolishGateModel;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import com.footdablit2310.footlib.api.animation.FootAnimatedBlockEntityRenderer;
 import com.footdablit2310.footlib.api.rotation.RotationRenderHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -53,7 +54,7 @@ public class PolishGateRender extends GeoBlockRenderer<PolishGateBlockEntity> {
     @Override
     protected void rotateBlock(Direction facing, PoseStack poseStack) {
         switch (facing) {
-            case SOUTH -> poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(180));
+            case SOUTH -> poseStack.mulPose(Axis.YP.rotationDegrees(180));
             case WEST -> poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(90));
             case NORTH -> poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(0));
             case EAST -> poseStack.mulPose(com.mojang.math.Axis.YP.rotationDegrees(270));
