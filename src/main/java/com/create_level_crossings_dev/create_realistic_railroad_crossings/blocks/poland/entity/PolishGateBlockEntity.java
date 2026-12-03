@@ -1,14 +1,11 @@
-
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity;
 
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishGateBlock;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishGateLongBlock;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
-import com.footdablit2310.footlib.api.generic_base.block.entity.FootRotatableBlockEntity;
+import com.footdablit2310.footlib.api.animation.AnimationAPI;
+import com.footdablit2310.footlib.api.animation.FootAnimatedBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -20,7 +17,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class PolishGateBlockEntity extends FootRotatableBlockEntity implements GeoBlockEntity {
+public class PolishGateBlockEntity extends FootAnimatedBlockEntity implements GeoBlockEntity {
 
     private static final int MIN_ANIMATION_TICKS = 100;
 
@@ -31,6 +28,7 @@ public class PolishGateBlockEntity extends FootRotatableBlockEntity implements G
     private boolean pendingPowered;
     private boolean animatedPowered;
 
+    // GeckoLib playback state is retained exclusively for polish_gate_long.
     private boolean animationRequested = false;
     private boolean requestedOpen = false;
 
@@ -74,9 +72,25 @@ public class PolishGateBlockEntity extends FootRotatableBlockEntity implements G
             blockEntity.setChanged();
         }
 
-        // Animation timing is handled on the client.
-        if (!level.isClientSide) return;
+        // The short gate uses FootLib's server-authoritative animation playback.
+        if (state.getBlock() instanceof PolishGateBlock) {
+            if (!level.isClientSide) {
+                tickFootLibAnimation(level, state, blockEntity);
+            }
+            return;
+        }
 
+        // The long gate remains on its existing GeckoLib client-side playback.
+        if (state.getBlock() instanceof PolishGateLongBlock && level.isClientSide) {
+            tickGeckoLibAnimation(state, blockEntity);
+        }
+    }
+
+    private static void tickFootLibAnimation(
+            Level level,
+            BlockState state,
+            PolishGateBlockEntity blockEntity
+    ) {
         boolean powered = state.getValue(BlockStateProperties.POWERED);
 
         if (!blockEntity.initialized) {
@@ -87,26 +101,56 @@ public class PolishGateBlockEntity extends FootRotatableBlockEntity implements G
             return;
         }
 
-        // Remember the latest redstone state.
         if (powered != blockEntity.lastPowered) {
             blockEntity.lastPowered = powered;
             blockEntity.pendingPowered = powered;
         }
 
-        // Count down the cooldown.
         if (blockEntity.animationCooldown > 0) {
             blockEntity.animationCooldown--;
         }
 
-        // Start an animation when the cooldown expires.
+        if (blockEntity.animationCooldown != 0
+                || blockEntity.pendingPowered == blockEntity.animatedPowered) {
+            return;
+        }
+
+        // POWERED=true closes the gate; POWERED=false opens it.
+        String animationName = blockEntity.pendingPowered ? "Zamykanie" : "Otwarcie";
+
+        if (AnimationAPI.play(blockEntity, animationName)) {
+            blockEntity.animatedPowered = blockEntity.pendingPowered;
+            blockEntity.animationCooldown = MIN_ANIMATION_TICKS;
+        }
+    }
+
+    private static void tickGeckoLibAnimation(
+            BlockState state,
+            PolishGateBlockEntity blockEntity
+    ) {
+        boolean powered = state.getValue(BlockStateProperties.POWERED);
+
+        if (!blockEntity.initialized) {
+            blockEntity.lastPowered = powered;
+            blockEntity.pendingPowered = powered;
+            blockEntity.animatedPowered = powered;
+            blockEntity.initialized = true;
+            return;
+        }
+
+        if (powered != blockEntity.lastPowered) {
+            blockEntity.lastPowered = powered;
+            blockEntity.pendingPowered = powered;
+        }
+
+        if (blockEntity.animationCooldown > 0) {
+            blockEntity.animationCooldown--;
+        }
+
         if (blockEntity.animationCooldown == 0
                 && blockEntity.pendingPowered != blockEntity.animatedPowered) {
-
             blockEntity.animatedPowered = blockEntity.pendingPowered;
-
-            // POWERED=false means open.
             blockEntity.requestedOpen = !blockEntity.animatedPowered;
-
             blockEntity.animationRequested = true;
             blockEntity.animationCooldown = MIN_ANIMATION_TICKS;
         }
@@ -115,22 +159,5 @@ public class PolishGateBlockEntity extends FootRotatableBlockEntity implements G
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return cache;
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        return tag;
-    }
-
-    @Override
-    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider registries) {
-        loadAdditional(tag, registries);
-    }
-
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
     }
 }
