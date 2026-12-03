@@ -75,7 +75,7 @@ public class PolishGateBlockEntity extends FootAnimatedBlockEntity implements Ge
         // The short gate uses FootLib's server-authoritative animation playback.
         if (state.getBlock() instanceof PolishGateBlock) {
             if (!level.isClientSide) {
-                tickFootLibAnimation(level, state, blockEntity);
+                tickFootLibAnimation(state, blockEntity);
             }
             return;
         }
@@ -87,7 +87,6 @@ public class PolishGateBlockEntity extends FootAnimatedBlockEntity implements Ge
     }
 
     private static void tickFootLibAnimation(
-            Level level,
             BlockState state,
             PolishGateBlockEntity blockEntity
     ) {
