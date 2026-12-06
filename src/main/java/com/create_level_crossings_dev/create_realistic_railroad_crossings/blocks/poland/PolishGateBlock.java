@@ -77,7 +77,7 @@ public class PolishGateBlock extends FootRotatableBlock implements EntityBlock {
 
     @Override
     public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state, @Nullable LivingEntity placer, @NotNull ItemStack stack) {
-        super.setPlacedBy(level, pos, state, placer, stack, (short) 180, (short) 180);
+        super.setPlacedBy(level, pos, state, placer, stack, (short) 0, (short) 0);
     }
 
     @Override
