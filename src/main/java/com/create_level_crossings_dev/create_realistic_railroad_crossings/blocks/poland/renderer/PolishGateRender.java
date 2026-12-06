@@ -18,7 +18,7 @@ public class PolishGateRender extends FootAnimatedBlockEntityRenderer<PolishGate
     public void render(
             @NotNull PolishGateBlockEntity blockEntity,
             float partialTick,
-            PoseStack poseStack,
+            @NotNull PoseStack poseStack,
             @NotNull MultiBufferSource bufferSource,
             int packedLight,
             int packedOverlay
