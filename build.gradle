@@ -43,13 +43,6 @@ repositories {
         name = "JEI Backup"
         url = "https://modmaven.dev"
     }
-    maven {
-        name = 'GeckoLib'
-        url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-        content {
-            includeGroup("software.bernie.geckolib")
-        }
-    }
 
     mavenCentral()
 }
@@ -164,7 +157,7 @@ tasks.withType(ProcessResources).configureEach {
             mod_version             : mod_version,
             create_version          : create_version,
             jei_version             : jei_version,
-            footlib_version: footlib_version
+            footlib_version: footlib_version,
     ]
     inputs.properties replaceProperties
 

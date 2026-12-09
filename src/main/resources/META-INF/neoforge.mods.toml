@@ -35,9 +35,9 @@ IDK
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.footlib]]
     modId="jei"
-    type="optional"
+type = "required"
     versionRange="*"
     ordering="NONE"
     side="BOTH"
