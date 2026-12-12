@@ -1,0 +1,22 @@
+{
+  "default": {
+    "enabled": true,
+    "rotation": [
+      0,
+      0,
+      0,
+      1
+    ],
+    "pivot": [
+      -0.5,
+      0,
+      -0.65625
+    ],
+    "smooth": true,
+    "interpolation_ticks": 10,
+    "rotation_step_degrees": 1,
+    "allowed_axes": [
+      "y"
+    ]
+  }
+}
