@@ -1,10 +1,10 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.registry;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.CRRCUtils;
-import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishSignalWithCross1Block;
-import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishSignalWithCross2Block;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishGateBlock;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishGateLongBlock;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishSignalWithCross1Block;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.PolishSignalWithCross2Block;
 import com.footdablit2310.footlib.api.easy_register.FootEasyRegisterSystem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -15,9 +15,10 @@ public class CRRCBlocks {
 	public static final FootEasyRegisterSystem REGISTRAR = CRRCUtils.REGISTRAR;
 
 	public static void register() {
+		// I did it this way to have a way to run something after the class has been loaded but before the registry event.
 		Polish.register();
 		Serbia.register();
-		Czech.register();
+		CzSk.register();
 		German.register();
 		Dutch.register();
 		Belgium.register();
@@ -62,9 +63,9 @@ public class CRRCBlocks {
 
 		}
 	}
-	public static class Czech {
-		public static void register() {
 
+	public static class CzSk {
+		public static void register() {
 		}
 	}
 	public static class German {

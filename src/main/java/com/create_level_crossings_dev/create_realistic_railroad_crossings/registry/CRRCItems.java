@@ -4,7 +4,7 @@ public class CRRCItems {
 	public static void register() {
 		Poland.register();
 		Serbia.register();
-		Czech.register();
+		CzSk.register();
 		German.register();
 		Dutch.register();
 		Belgium.register();
@@ -20,7 +20,8 @@ public class CRRCItems {
 
 		}
 	}
-	public static class Czech {
+
+	public static class CzSk {
 		public static void register() {
 
 		}

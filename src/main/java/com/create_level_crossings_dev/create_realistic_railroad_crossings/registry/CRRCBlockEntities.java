@@ -1,8 +1,8 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.registry;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.CRRCUtils;
-import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishSignalWithCrossBlockEntity;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishGateBlockEntity;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.poland.entity.PolishSignalWithCrossBlockEntity;
 import com.footdablit2310.footlib.api.easy_register.FootEasyRegisterSystem;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -13,7 +13,7 @@ public class CRRCBlockEntities {
 	public static void register() {
 		Polish.register();
 		Serbia.register();
-		Czech.register();
+		CzSk.register();
 		German.register();
 		Dutch.register();
 		Belgium.register();
@@ -37,7 +37,8 @@ public class CRRCBlockEntities {
 
 		}
 	}
-	public static class Czech {
+
+	public static class CzSk {
 		public static void register() {
 
 		}
