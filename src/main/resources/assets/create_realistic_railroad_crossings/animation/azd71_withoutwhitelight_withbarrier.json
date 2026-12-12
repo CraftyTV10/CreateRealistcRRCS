@@ -1,0 +1,16 @@
+{
+  "anchors": {
+    "red_light": {
+      "parent": null,
+      "pivot": [
+        -0.125,
+        1.6875,
+        -0.7125
+      ],
+      "parts": [
+        0
+      ]
+    }
+  },
+  "animations": {}
+}

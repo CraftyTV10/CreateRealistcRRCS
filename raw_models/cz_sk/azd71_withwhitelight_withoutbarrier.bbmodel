@@ -5,7 +5,7 @@
     "box_uv": true
   },
   "name": "azd71_withwhitelight_withoutbarrier",
-  "model_identifier": "azd71_withoutwhitelight_withbarrier",
+  "model_identifier": "azd71_withwhitelight_withoutbarrier",
   "visible_box": [
     1,
     1,
@@ -17,7 +17,7 @@
   "timeline_setups": [],
   "unhandled_root_fields": {},
   "footlib_namespace": "create_realistic_railroad_crossings",
-  "footlib_block_name": "azd71_withoutwhitelight_withbarrier",
+  "footlib_block_name": "azd71_withwhitelight_withoutbarrier",
   "resolution": {
     "width": 64,
     "height": 64
@@ -9846,7 +9846,7 @@
   ],
   "textures": [
     {
-      "name": "azd71_withoutwhitelight_withbarrier",
+      "name": "azd71_withwhitelight_withoutbarrier",
       "path": "",
       "folder": "block",
       "namespace": "",
