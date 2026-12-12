@@ -6,10 +6,10 @@ map_Kd create_realistic_railroad_crossings:block/azd71_withoutwhitelight_without
 
 newmtl azd71_withoutwhitelight_withoutbarrier_3b2984__anim_0
 Kd 1.000 1.000 1.000
-animPartIndex 0
+animPartIndex -1
 map_Kd create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier
 
 newmtl azd71_withoutwhitelight_withoutbarrier_3b2984__anim_1
 Kd 1.000 1.000 1.000
-animPartIndex 1
+animPartIndex -1
 map_Kd create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier
