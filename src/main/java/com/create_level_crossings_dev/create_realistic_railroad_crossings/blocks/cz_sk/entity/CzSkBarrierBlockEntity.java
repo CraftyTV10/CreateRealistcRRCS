@@ -10,7 +10,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
 
-    private static final int MIN_ANIMATION_TICKS = 100;
+    // The longest supplied animation is 6.20833 seconds (125 game ticks).
+    private static final int MIN_ANIMATION_TICKS = 125;
     private static final String OPEN_ANIMATION = "open";
     private static final String CLOSE_ANIMATION = "close";
 
