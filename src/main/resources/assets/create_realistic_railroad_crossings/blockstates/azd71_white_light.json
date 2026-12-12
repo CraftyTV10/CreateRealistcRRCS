@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "has_barrier=false": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withwhitelight_withoutbarrier"
+    },
+    "has_barrier=true": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withwhitelight_withbarrier"
+    }
+  }
+}
