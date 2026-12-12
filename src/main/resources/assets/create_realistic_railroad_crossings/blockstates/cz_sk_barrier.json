@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "create_realistic_railroad_crossings:block/cz_sk_barrier"
+    },
+    "powered=true": {
+      "model": "create_realistic_railroad_crossings:block/cz_sk_barrier"
+    }
+  }
+}

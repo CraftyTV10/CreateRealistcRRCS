@@ -2,5 +2,8 @@
   "block.create_realistic_railroad_crossings.polish_gate": "Polish Railway Crossing Gate",
   "block.create_realistic_railroad_crossings.polish_gate_long": "Long Polish Railway Crossing Gate",
   "block.create_realistic_railroad_crossings.polish_signal_with_cross_1": "Polish Railway Crossing Signal Single Crossbuck",
-  "block.create_realistic_railroad_crossings.polish_signal_with_cross_2": "Polish Railway Crossing Signal Dual Crossbucks"
+  "block.create_realistic_railroad_crossings.polish_signal_with_cross_2": "Polish Railway Crossing Signal Dual Crossbucks",
+  "block.create_realistic_railroad_crossings.azd71": "AZD-71 Railway Crossing Signal",
+  "block.create_realistic_railroad_crossings.azd71_white_light": "AZD-71 Railway Crossing Signal with White Light",
+  "block.create_realistic_railroad_crossings.cz_sk_barrier": "Czech/Slovak Railway Crossing Barrier"
 }
