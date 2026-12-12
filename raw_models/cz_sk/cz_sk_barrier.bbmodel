@@ -1,10 +1,10 @@
 {
   "meta": {
     "format_version": "5.0",
-    "model_format": "free",
+    "model_format": "footlib_model",
     "box_uv": true
   },
-  "name": "cz_sk_barrier - Converted",
+  "name": "cz_sk_barrier",
   "model_identifier": "cz_sk_barrier",
   "visible_box": [
     1,
@@ -16,6 +16,8 @@
   "variable_placeholder_buttons": [],
   "timeline_setups": [],
   "unhandled_root_fields": {},
+  "footlib_namespace": "create_realistic_railroad_crossings",
+  "footlib_block_name": "cz_sk_barrier",
   "resolution": {
     "width": 128,
     "height": 128
@@ -30,21 +32,21 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -1.375,
+        6.625,
         0,
-        -1.375
+        6.625
       ],
       "to": [
-        0.925,
+        8.925,
         44,
-        1.375
+        9.375
       ],
       "autouv": 0,
       "color": 7,
       "origin": [
+        8,
         0,
-        0,
-        0
+        8
       ],
       "uv_offset": [
         56,
@@ -118,21 +120,21 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -8,
+        0,
         19,
-        -4
+        4
       ],
       "to": [
-        -1,
+        7,
         28,
-        4
+        12
       ],
       "autouv": 0,
       "color": 6,
       "origin": [
-        0,
+        8,
         19,
-        0
+        8
       ],
       "uv_offset": [
         20,
@@ -206,21 +208,21 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -9.75606,
+        -1.75606,
         23.27816,
-        -5
+        3
       ],
       "to": [
-        -3.75606,
+        4.24394,
         27.27816,
-        -4
+        4
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        -4.75606,
+        3.24394,
         23.27816,
-        -5
+        3
       ],
       "uv_offset": [
         20,
@@ -294,14 +296,14 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -6.75606,
+        1.24394,
         24.27816,
-        -5
+        3
       ],
       "to": [
-        -2.88106,
+        5.11894,
         38.15316,
-        -4
+        4
       ],
       "autouv": 0,
       "color": 9,
@@ -311,9 +313,9 @@
         -47.5
       ],
       "origin": [
-        -4.75606,
+        3.24394,
         25.27816,
-        -5
+        3
       ],
       "uv_offset": [
         43,
@@ -387,21 +389,21 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        1.36894,
+        9.36894,
         32.20316,
-        -5
+        3
       ],
       "to": [
-        6.56894,
+        14.56894,
         36.20316,
-        -4
+        4
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        3.36894,
+        11.36894,
         32.20316,
-        -5
+        3
       ],
       "uv_offset": [
         40,
@@ -475,21 +477,21 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        1.36894,
+        9.36894,
         32.20316,
-        -4
+        4
       ],
       "to": [
-        6.56894,
+        14.56894,
         37.20316,
-        5
+        13
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        3.36894,
+        11.36894,
         32.20316,
-        4
+        12
       ],
       "uv_offset": [
         18,
@@ -563,14 +565,14 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -6.75606,
+        1.24394,
         24.27816,
-        4
+        12
       ],
       "to": [
-        -2.88106,
+        5.11894,
         38.15316,
-        5
+        13
       ],
       "autouv": 0,
       "color": 9,
@@ -580,9 +582,9 @@
         -47.5
       ],
       "origin": [
-        -4.75606,
+        3.24394,
         25.27816,
-        4
+        12
       ],
       "uv_offset": [
         19,
@@ -656,21 +658,21 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -9.75606,
+        -1.75606,
         23.27816,
-        4
+        12
       ],
       "to": [
-        -3.75606,
+        4.24394,
         27.27816,
-        5
+        13
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        -4.75606,
+        3.24394,
         23.27816,
-        4
+        12
       ],
       "uv_offset": [
         34,
@@ -737,28 +739,28 @@
     },
     {
       "name": "cube",
-      "box_uv": true,
+      "box_uv": false,
       "render_order": "default",
       "locked": false,
       "export": true,
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        3.9,
+        11.9,
         43.20316,
-        -1.25
+        6.75
       ],
       "to": [
-        4.1,
+        12.1,
         51.20316,
-        1.25
+        9.25
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        2.53106,
+        10.53106,
         43.20316,
-        3.75
+        11.75
       ],
       "uv_offset": [
         0,
@@ -832,21 +834,21 @@
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        -5.75606,
+        2.24394,
         24.27816,
-        -6
+        2
       ],
       "to": [
-        -3.75606,
+        4.24394,
         26.27816,
-        6
+        14
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        -2.75606,
+        5.24394,
         23.27816,
-        5
+        13
       ],
       "uv_offset": [
         35,
@@ -915,9 +917,9 @@
       "name": "cylinder",
       "color": 9,
       "origin": [
-        4,
+        12,
         74,
-        0
+        8
       ],
       "rotation": [
         0,
@@ -1922,28 +1924,28 @@
     },
     {
       "name": "cube",
-      "box_uv": true,
+      "box_uv": false,
       "render_order": "default",
       "locked": false,
       "export": true,
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        3.9,
+        11.9,
         69.20316,
-        -1.25
+        6.75
       ],
       "to": [
-        4.1,
+        12.1,
         77.20316,
-        1.25
+        9.25
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        2.53106,
+        10.53106,
         69.20316,
-        3.75
+        11.75
       ],
       "uv_offset": [
         0,
@@ -2010,28 +2012,28 @@
     },
     {
       "name": "cube",
-      "box_uv": true,
+      "box_uv": false,
       "render_order": "default",
       "locked": false,
       "export": true,
       "scope": 0,
       "allow_mirror_modeling": true,
       "from": [
-        3.9,
+        11.9,
         93.20316,
-        -1.25
+        6.75
       ],
       "to": [
-        4.1,
+        12.1,
         101.20316,
-        1.25
+        9.25
       ],
       "autouv": 0,
       "color": 9,
       "origin": [
-        2.53106,
+        10.53106,
         93.20316,
-        3.75
+        11.75
       ],
       "uv_offset": [
         1,
@@ -2111,9 +2113,9 @@
         "temp_data": {}
       },
       "origin": [
-        -5,
+        3,
         25,
-        0
+        8
       ],
       "rotation": [
         0,
@@ -2127,7 +2129,7 @@
       "mirror_uv": false,
       "autouv": 0,
       "isOpen": true,
-      "primary_selected": true
+      "primary_selected": false
     }
   ],
   "outliner": [
@@ -2153,7 +2155,7 @@
   ],
   "textures": [
     {
-      "name": "texture.png",
+      "name": "cz_sk_barrier",
       "path": "",
       "folder": "block",
       "namespace": "",
@@ -2195,6 +2197,7 @@
       "length": 4.41667,
       "snapping": 24,
       "selected": false,
+      "group_name": "",
       "scope": 0,
       "anim_time_update": "",
       "blend_weight": "",
@@ -2559,6 +2562,7 @@
       "length": 6.20833,
       "snapping": 24,
       "selected": true,
+      "group_name": "",
       "scope": 0,
       "anim_time_update": "",
       "blend_weight": "",
