@@ -1,5 +1,6 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.entity;
 
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.CzSkBarrierBlock;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
 import com.footdablit2310.footlib.api.animation.AnimationAPI;
 import com.footdablit2310.footlib.api.animation.FootAnimatedBlockEntity;
