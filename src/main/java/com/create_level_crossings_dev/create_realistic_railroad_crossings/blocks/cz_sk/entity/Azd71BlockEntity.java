@@ -11,24 +11,34 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class Azd71BlockEntity extends FootRotatableBlockEntity {
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
 
+public class Azd71BlockEntity extends FootRotatableBlockEntity {
     private static final long UNINITIALIZED_TIME = Long.MIN_VALUE;
     private static final int RED_CYCLE_TICKS = 20;
     private static final int WHITE_CYCLE_TICKS = 36;
     private static final int TRANSITION_TICKS = 2;
 
+    public static final int RED_OFF = 0xFF690000;
+    public static final int RED_DIM = 0xFFB40000;
+    public static final int RED_ON = 0xFFFF0000;
+    public static final int WHITE_OFF = 0xFF505050;
+    public static final int WHITE_DIM = 0xFFB4B4B4;
+    public static final int WHITE_ON = 0xFFFFFFFF;
+    public static final Map<TripleLightStatus, int[]> LIGHT_TINTS = createLightTints();
+
     private boolean powerInitialized;
     private boolean redstonePowered;
     private boolean warningActive;
-
     private long redCycleStartTime = UNINITIALIZED_TIME;
     private long whiteCycleStartTime = UNINITIALIZED_TIME;
     private long transitionStartTime = UNINITIALIZED_TIME;
-
     private boolean transitionToIdle;
     private boolean transitionWhiteFade;
     private boolean transitionLeftRed;
@@ -38,161 +48,151 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         super(CRRCBlockEntities.CzSk.AZD71.get(), pos, state);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, Azd71BlockEntity blockEntity) {
-        if (blockEntity.tickRotation()) {
-            blockEntity.setChanged();
+    private static Map<TripleLightStatus, int[]> createLightTints() {
+        Map<TripleLightStatus, int[]> tints = new EnumMap<>(TripleLightStatus.class);
+        for (TripleLightStatus status : TripleLightStatus.values()) {
+            tints.put(status, new int[]{
+                    redTint(status.leftRed()), redTint(status.rightRed()), whiteTint(status.white())
+            });
         }
+        return Collections.unmodifiableMap(tints);
+    }
 
-        if (!level.isClientSide) {
-            blockEntity.tickSignal(level, pos);
-        }
+    private static int redTint(TripleLightStatus.LightLevel level) {
+        if (level == TripleLightStatus.LightLevel.ON) return RED_ON;
+        if (level == TripleLightStatus.LightLevel.DIM) return RED_DIM;
+        return RED_OFF;
+    }
+
+    private static int whiteTint(TripleLightStatus.LightLevel level) {
+        if (level == TripleLightStatus.LightLevel.ON) return WHITE_ON;
+        if (level == TripleLightStatus.LightLevel.DIM) return WHITE_DIM;
+        return WHITE_OFF;
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, Azd71BlockEntity be) {
+        if (be.tickRotation()) be.setChanged();
+        if (!level.isClientSide) be.tickSignal(level, pos);
     }
 
     private void tickSignal(Level level, BlockPos pos) {
-        long gameTime = level.getGameTime();
+        long now = level.getGameTime();
         boolean currentPower = level.hasNeighborSignal(pos);
 
         if (!powerInitialized) {
             powerInitialized = true;
             redstonePowered = currentPower;
             setChanged();
-
-            if (currentPower) {
-                beginWarning(level, pos, gameTime);
-            }
+            if (currentPower) beginWarning(level, pos, now);
         } else if (currentPower != redstonePowered) {
             redstonePowered = currentPower;
             setChanged();
-
-            if (currentPower && !warningActive) {
-                beginWarning(level, pos, gameTime);
-            }
+            if (currentPower && !warningActive) beginWarning(level, pos, now);
         }
 
         if (!redstonePowered && warningActive && areAdjacentBarriersRaised(level, pos)) {
-            beginIdle(level, pos, gameTime);
+            beginIdle(level, pos, now);
         }
 
         BlockState state = level.getBlockState(pos);
         boolean hasWhiteLamp = hasWhiteLamp(state);
 
         if (warningActive && redCycleStartTime == UNINITIALIZED_TIME) {
-            redCycleStartTime = gameTime;
+            redCycleStartTime = now;
             setChanged();
         } else if (!warningActive && whiteCycleStartTime == UNINITIALIZED_TIME) {
-            whiteCycleStartTime = gameTime;
+            whiteCycleStartTime = now;
             setChanged();
         }
 
-        if (transitionToIdle && gameTime - transitionStartTime >= TRANSITION_TICKS) {
+        if (transitionToIdle && now - transitionStartTime >= TRANSITION_TICKS) {
             transitionToIdle = false;
             setChanged();
         }
 
-        TripleLightStatus target = getCurrentStatus(gameTime, hasWhiteLamp);
+        TripleLightStatus target = getCurrentStatus(now, hasWhiteLamp);
         if (state.hasProperty(Azd71Block.TRIPLE_LIGHT_STATUS)
                 && state.getValue(Azd71Block.TRIPLE_LIGHT_STATUS) != target) {
-            level.setBlock(
-                    pos,
-                    state.setValue(Azd71Block.TRIPLE_LIGHT_STATUS, target),
-                    BlockState.UPDATE_ALL
-            );
+            level.setBlock(pos, state.setValue(Azd71Block.TRIPLE_LIGHT_STATUS, target), Block.UPDATE_ALL);
         }
     }
 
-    private void beginWarning(Level level, BlockPos pos, long gameTime) {
+    private void beginWarning(Level level, BlockPos pos, long now) {
         BlockState state = level.getBlockState(pos);
         TripleLightStatus current = state.getValue(Azd71Block.TRIPLE_LIGHT_STATUS);
-
         warningActive = true;
-        redCycleStartTime = gameTime;
-        transitionStartTime = gameTime;
+        redCycleStartTime = now;
+        transitionStartTime = now;
         transitionToIdle = false;
-        transitionWhiteFade = hasWhiteLamp(state) && current.white() != TripleLightStatus.LightLevel.OFF;
+        transitionWhiteFade = hasWhiteLamp(state)
+                && current.white() != TripleLightStatus.LightLevel.OFF;
         transitionLeftRed = false;
         transitionRightRed = false;
         setChanged();
     }
 
-    private void beginIdle(Level level, BlockPos pos, long gameTime) {
-        BlockState state = level.getBlockState(pos);
-        TripleLightStatus current = state.getValue(Azd71Block.TRIPLE_LIGHT_STATUS);
-
+    private void beginIdle(Level level, BlockPos pos, long now) {
+        TripleLightStatus current = level.getBlockState(pos).getValue(Azd71Block.TRIPLE_LIGHT_STATUS);
         transitionLeftRed = current.leftRed() != TripleLightStatus.LightLevel.OFF;
         transitionRightRed = current.rightRed() != TripleLightStatus.LightLevel.OFF;
-
         warningActive = false;
-        whiteCycleStartTime = gameTime;
-        transitionStartTime = gameTime;
+        whiteCycleStartTime = now;
+        transitionStartTime = now;
         transitionToIdle = true;
         transitionWhiteFade = false;
         setChanged();
     }
 
-    private TripleLightStatus getCurrentStatus(long gameTime, boolean hasWhiteLamp) {
+    private TripleLightStatus getCurrentStatus(long now, boolean hasWhiteLamp) {
         TripleLightStatus.LightLevel off = TripleLightStatus.LightLevel.OFF;
         TripleLightStatus.LightLevel dim = TripleLightStatus.LightLevel.DIM;
         TripleLightStatus.LightLevel on = TripleLightStatus.LightLevel.ON;
 
         if (warningActive) {
-            long elapsed = Math.max(0L, gameTime - redCycleStartTime);
+            long elapsed = Math.max(0L, now - redCycleStartTime);
             int tick = (int) (elapsed % RED_CYCLE_TICKS);
             boolean firstCycle = elapsed < RED_CYCLE_TICKS;
-
-            TripleLightStatus.LightLevel leftRed;
-            TripleLightStatus.LightLevel rightRed;
+            TripleLightStatus.LightLevel left;
+            TripleLightStatus.LightLevel right;
 
             if (tick == 0) {
-                leftRed = dim;
-                rightRed = firstCycle ? off : dim;
+                left = dim;
+                right = firstCycle ? off : dim;
             } else if (tick <= 7) {
-                leftRed = on;
-                rightRed = off;
+                left = on;
+                right = off;
             } else if (tick <= 9) {
-                leftRed = dim;
-                rightRed = off;
+                left = dim;
+                right = off;
             } else if (tick == 10) {
-                leftRed = off;
-                rightRed = dim;
+                left = off;
+                right = dim;
             } else if (tick <= 17) {
-                leftRed = off;
-                rightRed = on;
+                left = off;
+                right = on;
             } else {
-                leftRed = off;
-                rightRed = dim;
+                left = off;
+                right = dim;
             }
 
-            boolean fadingWhite = hasWhiteLamp
-                    && transitionWhiteFade
-                    && elapsed < TRANSITION_TICKS;
-            TripleLightStatus.LightLevel white = fadingWhite ? dim : off;
-
-            return TripleLightStatus.of(leftRed, rightRed, white);
+            TripleLightStatus.LightLevel white = hasWhiteLamp && transitionWhiteFade
+                    && elapsed < TRANSITION_TICKS ? dim : off;
+            return TripleLightStatus.of(left, right, white);
         }
 
         TripleLightStatus.LightLevel white = off;
         if (hasWhiteLamp) {
-            if (whiteCycleStartTime == UNINITIALIZED_TIME) {
-                whiteCycleStartTime = gameTime;
-            }
-
-            long elapsed = Math.max(0L, gameTime - whiteCycleStartTime);
+            long elapsed = Math.max(0L, now - whiteCycleStartTime);
             int tick = (int) (elapsed % WHITE_CYCLE_TICKS);
-
-            if (tick <= 1 || tick >= 16 && tick <= 17) {
-                white = dim;
-            } else if (tick >= 2 && tick <= 15) {
-                white = on;
-            }
+            if (tick <= 1 || tick >= 16 && tick <= 17) white = dim;
+            else if (tick >= 2 && tick <= 15) white = on;
         }
 
-        if (transitionToIdle && gameTime - transitionStartTime < TRANSITION_TICKS) {
+        if (transitionToIdle && now - transitionStartTime < TRANSITION_TICKS) {
             TripleLightStatus.LightLevel left = transitionLeftRed ? dim : off;
             TripleLightStatus.LightLevel right = transitionRightRed ? dim : off;
-            white = hasWhiteLamp ? dim : off;
-            return TripleLightStatus.of(left, right, white);
+            return TripleLightStatus.of(left, right, hasWhiteLamp ? dim : off);
         }
-
         return TripleLightStatus.of(off, off, white);
     }
 
@@ -203,22 +203,15 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     private static boolean areAdjacentBarriersRaised(Level level, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             BlockPos adjacentPos = pos.relative(direction);
-            if (!level.getBlockState(adjacentPos).is(CRRCBlocks.CzSk.CZ_SK_BARRIER.get())) {
-                continue;
-            }
-
-            BlockEntity adjacentEntity = level.getBlockEntity(adjacentPos);
-            if (!(adjacentEntity instanceof CzSkBarrierBlockEntity barrier)
-                    || !barrier.isFullyRaised()) {
-                return false;
-            }
+            if (!level.getBlockState(adjacentPos).is(CRRCBlocks.CzSk.CZ_SK_BARRIER.get())) continue;
+            BlockEntity entity = level.getBlockEntity(adjacentPos);
+            if (!(entity instanceof CzSkBarrierBlockEntity barrier) || !barrier.isFullyRaised()) return false;
         }
-
         return true;
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("PowerInitialized", powerInitialized);
         tag.putBoolean("RedstonePowered", redstonePowered);
@@ -233,17 +226,14 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         powerInitialized = tag.getBoolean("PowerInitialized");
         redstonePowered = tag.getBoolean("RedstonePowered");
         warningActive = tag.getBoolean("WarningActive");
-        redCycleStartTime = tag.contains("RedCycleStartTime")
-                ? tag.getLong("RedCycleStartTime") : UNINITIALIZED_TIME;
-        whiteCycleStartTime = tag.contains("WhiteCycleStartTime")
-                ? tag.getLong("WhiteCycleStartTime") : UNINITIALIZED_TIME;
-        transitionStartTime = tag.contains("TransitionStartTime")
-                ? tag.getLong("TransitionStartTime") : UNINITIALIZED_TIME;
+        redCycleStartTime = tag.contains("RedCycleStartTime") ? tag.getLong("RedCycleStartTime") : UNINITIALIZED_TIME;
+        whiteCycleStartTime = tag.contains("WhiteCycleStartTime") ? tag.getLong("WhiteCycleStartTime") : UNINITIALIZED_TIME;
+        transitionStartTime = tag.contains("TransitionStartTime") ? tag.getLong("TransitionStartTime") : UNINITIALIZED_TIME;
         transitionToIdle = tag.getBoolean("TransitionToIdle");
         transitionWhiteFade = tag.getBoolean("TransitionWhiteFade");
         transitionLeftRed = tag.getBoolean("TransitionLeftRed");
