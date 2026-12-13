@@ -44,32 +44,6 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     private boolean transitionLeftRed;
     private boolean transitionRightRed;
 
-    private static final long UNINITIALIZED_TIME = Long.MIN_VALUE;
-    private static final int RED_CYCLE_TICKS = 20;
-    private static final int WHITE_CYCLE_TICKS = 36;
-    private static final int TRANSITION_TICKS = 2;
-
-    public static final int RED_OFF = 0xFF690000;
-    public static final int RED_DIM = 0xFFB40000;
-    public static final int RED_ON = 0xFFFF0000;
-    public static final int WHITE_OFF = 0xFF505050;
-    public static final int WHITE_DIM = 0xFFB4B4B4;
-    public static final int WHITE_ON = 0xFFFFFFFF;
-
-    public static final Map<TripleLightStatus, int[]> LIGHT_TINTS = createLightTints();
-
-    private boolean powerInitialized;
-    private boolean redstonePowered;
-    private boolean warningActive;
-
-    private long redCycleStartTime = UNINITIALIZED_TIME;
-    private long whiteCycleStartTime = UNINITIALIZED_TIME;
-    private long transitionStartTime = UNINITIALIZED_TIME;
-
-    private boolean transitionToIdle;
-    private boolean transitionWhiteFade;
-    private boolean transitionLeftRed;
-    private boolean transitionRightRed;
 
     public Azd71BlockEntity(BlockPos pos, BlockState state) {
         super(CRRCBlockEntities.CzSk.AZD71.get(), pos, state);
