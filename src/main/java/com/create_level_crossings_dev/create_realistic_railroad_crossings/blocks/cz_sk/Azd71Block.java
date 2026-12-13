@@ -7,7 +7,6 @@ import com.create_level_crossings_dev.create_realistic_railroad_crossings.regist
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlocks;
 import com.footdablit2310.footlib.api.generic_base.block.FootRotatableBlock;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -96,16 +95,11 @@ public class Azd71Block extends FootRotatableBlock implements EntityBlock {
             return;
         }
 
-        boolean adjacentBarrier = false;
-        for (Direction direction : Direction.values()) {
-            if (level.getBlockState(pos.relative(direction)).is(CRRCBlocks.CzSk.CZ_SK_BARRIER.get())) {
-                adjacentBarrier = true;
-                break;
-            }
-        }
+        boolean barrierBelow = level.getBlockState(pos.below())
+                .is(CRRCBlocks.CzSk.CZ_SK_BARRIER.get());
 
-        if (state.getValue(HAS_BARRIER) != adjacentBarrier) {
-            level.setBlock(pos, state.setValue(HAS_BARRIER, adjacentBarrier), Block.UPDATE_ALL);
+        if (state.getValue(HAS_BARRIER) != barrierBelow) {
+            level.setBlock(pos, state.setValue(HAS_BARRIER, barrierBelow), Block.UPDATE_NEIGHBORS);
         }
     }
 
