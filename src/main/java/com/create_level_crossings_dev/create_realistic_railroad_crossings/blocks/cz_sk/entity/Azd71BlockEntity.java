@@ -5,12 +5,14 @@ import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.TripleLightStatus;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlocks;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCSoundEvents;
 import com.footdablit2310.footlib.api.generic_base.block.entity.FootRotatableBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -118,6 +120,17 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         if (state.hasProperty(Azd71Block.TRIPLE_LIGHT_STATUS)
                 && state.getValue(Azd71Block.TRIPLE_LIGHT_STATUS) != target) {
             level.setBlock(pos, state.setValue(Azd71Block.TRIPLE_LIGHT_STATUS, target), Block.UPDATE_ALL);
+        }
+
+        if (warningActive && (now - redCycleStartTime) % RED_CYCLE_TICKS == 0) {
+            level.playSound(
+                    null,
+                    pos.above(2),
+                    CRRCSoundEvents.CZ_SK_RAIL_CROSSING.get(),
+                    SoundSource.BLOCKS,
+                    1.0F,
+                    1.0F
+            );
         }
     }
 

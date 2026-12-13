@@ -8,7 +8,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public class CRRCSoundEvents {
 	private static final FootEasyRegisterSystem REGISTRAR = CRRCUtils.REGISTRAR;
 	public static DeferredHolder<SoundEvent, SoundEvent> POLISH_RAIL_CROSSING;
-	private static DeferredHolder<SoundEvent, SoundEvent> CZ_SK_RAIL_CROSSING;
+	public static DeferredHolder<SoundEvent, SoundEvent> CZ_SK_RAIL_CROSSING;
 	public static void register() {
 		POLISH_RAIL_CROSSING = REGISTRAR.soundEvent().createVariableRangeEvent("polish_rail_crossing");
 		CZ_SK_RAIL_CROSSING = REGISTRAR.soundEvent().createVariableRangeEvent("cz_sk_rail_crossing");
