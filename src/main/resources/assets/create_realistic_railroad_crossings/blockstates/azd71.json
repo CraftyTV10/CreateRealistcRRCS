@@ -1,20 +1,88 @@
 {
-  "multipart": [
-    {
-      "when": {
-        "has_barrier": "false"
-      },
-      "apply": {
-        "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
-      }
+  "variants": {
+    "has_barrier=false,triple_light_status=left_light_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
     },
-    {
-      "when": {
-        "has_barrier": "true"
-      },
-      "apply": {
-        "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
-      }
+    "has_barrier=false,triple_light_status=left_light_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=right_light_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=right_light_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=both_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=both_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=white_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=left_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=right_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=left_on_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=right_on_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=both_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=false,triple_light_status=all_off": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+    },
+    "has_barrier=true,triple_light_status=left_light_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=left_light_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=right_light_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=right_light_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=both_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=both_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=white_on": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=left_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=right_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=left_on_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=right_on_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=both_white_dim": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    },
+    "has_barrier=true,triple_light_status=all_off": {
+      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
     }
-  ]
+  }
 }

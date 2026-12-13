@@ -1,9 +1,10 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "create_realistic_railroad_crossings:block/polish_gate"
-      }
+  "variants": {
+    "powered=false": {
+      "model": "create_realistic_railroad_crossings:block/polish_gate"
+    },
+    "powered=true": {
+      "model": "create_realistic_railroad_crossings:block/polish_gate"
     }
-  ]
+  }
 }
