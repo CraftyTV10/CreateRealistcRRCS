@@ -11,8 +11,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
-
-    // The longest supplied animation is 6.20833 seconds (125 game ticks).
     private static final int MIN_ANIMATION_TICKS = 125;
     private static final String OPEN_ANIMATION = "open";
     private static final String CLOSE_ANIMATION = "close";
@@ -27,13 +25,8 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, CzSkBarrierBlockEntity blockEntity) {
-        if (blockEntity.tickRotation()) {
-            blockEntity.setChanged();
-        }
-
-        if (!level.isClientSide) {
-            blockEntity.tickAnimation(state);
-        }
+        if (blockEntity.tickRotation()) blockEntity.setChanged();
+        if (!level.isClientSide) blockEntity.tickAnimation(state);
     }
 
     private void tickAnimation(BlockState state) {
@@ -53,24 +46,17 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
 
         if (animationCooldown > 0) {
             animationCooldown--;
-            if (animationCooldown == 0) {
-                setChanged();
-            }
+            if (animationCooldown == 0) setChanged();
         }
 
-        if (animationCooldown != 0 || powered == animatedPowered) {
-            return;
-        }
+        if (animationCooldown != 0 || powered == animatedPowered) return;
 
         String animationName = powered ? CLOSE_ANIMATION : OPEN_ANIMATION;
         boolean animationStarted = AnimationAPI.play(this, animationName);
 
-        // A missing animation resource is valid: the barrier still follows redstone,
-        // but has no visual animation.
+        // A missing animation resource is valid: redstone still controls the barrier.
         animatedPowered = powered;
-        if (animationStarted) {
-            animationCooldown = MIN_ANIMATION_TICKS;
-        }
+        if (animationStarted) animationCooldown = MIN_ANIMATION_TICKS;
         setChanged();
     }
 
@@ -81,7 +67,7 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("Initialized", initialized);
         tag.putBoolean("LastPowered", lastPowered);
@@ -90,7 +76,7 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         initialized = tag.getBoolean("Initialized");
         lastPowered = tag.getBoolean("LastPowered");
