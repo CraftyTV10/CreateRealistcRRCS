@@ -27,6 +27,7 @@ public enum TripleLightStatus implements StringRepresentable {
     RIGHT_WHITE_DIM(LightLevel.OFF, LightLevel.DIM, LightLevel.DIM),
     LEFT_ON_WHITE_DIM(LightLevel.ON, LightLevel.OFF, LightLevel.DIM),
     RIGHT_ON_WHITE_DIM(LightLevel.OFF, LightLevel.ON, LightLevel.DIM),
+    BOTH_WHITE_DIM(LightLevel.DIM, LightLevel.DIM, LightLevel.DIM),
 
     // ALL LIGHTS OFF
     ALL_OFF(LightLevel.OFF, LightLevel.OFF, LightLevel.OFF);
