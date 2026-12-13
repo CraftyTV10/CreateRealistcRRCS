@@ -65,4 +65,8 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
             animationCooldown = MIN_ANIMATION_TICKS;
         }
     }
+
+    public boolean isFullyRaised() {
+        return !animatedPowered && animationCooldown == 0;
+    }
 }

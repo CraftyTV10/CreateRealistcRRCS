@@ -1,10 +1,20 @@
 {
-  "variants": {
-    "has_barrier=false": {
-      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+  "multipart": [
+    {
+      "when": {
+        "has_barrier": "false"
+      },
+      "apply": {
+        "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withoutbarrier"
+      }
     },
-    "has_barrier=true": {
-      "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+    {
+      "when": {
+        "has_barrier": "true"
+      },
+      "apply": {
+        "model": "create_realistic_railroad_crossings:block/azd71_withoutwhitelight_withbarrier"
+      }
     }
-  }
+  ]
 }
