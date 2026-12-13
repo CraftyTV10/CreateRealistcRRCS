@@ -82,7 +82,7 @@ public class CzSkBarrierBlock extends FootRotatableBlock implements EntityBlock 
         }
     }
 
-    private static void updatePoweredState(Level level, BlockPos pos, BlockState state) {
+    private static void updatePoweredState(@NotNull Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide) {
             return;
         }

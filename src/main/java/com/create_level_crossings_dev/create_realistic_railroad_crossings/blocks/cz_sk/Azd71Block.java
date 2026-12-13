@@ -91,7 +91,7 @@ public class Azd71Block extends FootRotatableBlock implements EntityBlock {
         updateBarrierState(level, pos, state);
     }
 
-    private static void updateBarrierState(Level level, BlockPos pos, BlockState state) {
+    private static void updateBarrierState(@NotNull Level level, BlockPos pos, BlockState state) {
         if (level.isClientSide || !state.hasProperty(HAS_BARRIER)) {
             return;
         }

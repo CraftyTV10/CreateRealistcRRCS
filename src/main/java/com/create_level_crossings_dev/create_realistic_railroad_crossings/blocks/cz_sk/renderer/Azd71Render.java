@@ -2,7 +2,6 @@ package com.create_level_crossings_dev.create_realistic_railroad_crossings.block
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.entity.Azd71BlockEntity;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.CRRCBlockStateProperties;
-import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.TripleLightStatus;
 import com.footdablit2310.footlib.api.rotation.RotationRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -110,9 +109,9 @@ public class Azd71Render implements BlockEntityRenderer<Azd71BlockEntity> {
 
     private static void renderQuad(
             BlockState state,
-            BakedQuad quad,
-            VertexConsumer consumer,
-            PoseStack poseStack,
+            @NotNull BakedQuad quad,
+            @NotNull VertexConsumer consumer,
+            @NotNull PoseStack poseStack,
             int packedLight,
             int packedOverlay
     ) {

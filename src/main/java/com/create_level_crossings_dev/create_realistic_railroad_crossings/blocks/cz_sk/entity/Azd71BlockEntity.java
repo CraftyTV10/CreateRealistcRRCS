@@ -1,6 +1,7 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.entity;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.Azd71Block;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.LightLevel;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.TripleLightStatus;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlocks;
@@ -14,6 +15,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -49,7 +52,7 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         super(CRRCBlockEntities.CzSk.AZD71.get(), pos, state);
     }
 
-    private static Map<TripleLightStatus, int[]> createLightTints() {
+    private static @NotNull @UnmodifiableView Map<TripleLightStatus, int[]> createLightTints() {
         Map<TripleLightStatus, int[]> tints = new EnumMap<>(TripleLightStatus.class);
         for (TripleLightStatus status : TripleLightStatus.values()) {
             tints.put(status, new int[]{
@@ -59,24 +62,24 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         return Collections.unmodifiableMap(tints);
     }
 
-    private static int redTint(TripleLightStatus.LightLevel level) {
-        if (level == TripleLightStatus.LightLevel.ON) return RED_ON;
-        if (level == TripleLightStatus.LightLevel.DIM) return RED_DIM;
+    private static int redTint(LightLevel level) {
+        if (level == LightLevel.ON) return RED_ON;
+        if (level == LightLevel.DIM) return RED_DIM;
         return RED_OFF;
     }
 
-    private static int whiteTint(TripleLightStatus.LightLevel level) {
-        if (level == TripleLightStatus.LightLevel.ON) return WHITE_ON;
-        if (level == TripleLightStatus.LightLevel.DIM) return WHITE_DIM;
+    private static int whiteTint(LightLevel level) {
+        if (level == LightLevel.ON) return WHITE_ON;
+        if (level == LightLevel.DIM) return WHITE_DIM;
         return WHITE_OFF;
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, Azd71BlockEntity be) {
+    public static void tick(Level level, BlockPos pos, BlockState state, @NotNull Azd71BlockEntity be) {
         if (be.tickRotation()) be.setChanged();
         if (!level.isClientSide) be.tickSignal(level, pos);
     }
 
-    private void tickSignal(Level level, BlockPos pos) {
+    private void tickSignal(@NotNull Level level, BlockPos pos) {
         long now = level.getGameTime();
         boolean currentPower = level.hasNeighborSignal(pos);
 
@@ -118,7 +121,7 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         }
     }
 
-    private void beginWarning(Level level, BlockPos pos, long now) {
+    private void beginWarning(@NotNull Level level, BlockPos pos, long now) {
         BlockState state = level.getBlockState(pos);
         TripleLightStatus current = state.getValue(Azd71Block.TRIPLE_LIGHT_STATUS);
         warningActive = true;
@@ -126,16 +129,16 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         transitionStartTime = now;
         transitionToIdle = false;
         transitionWhiteFade = hasWhiteLamp(state)
-                && current.white() != TripleLightStatus.LightLevel.OFF;
+                && current.white() != LightLevel.OFF;
         transitionLeftRed = false;
         transitionRightRed = false;
         setChanged();
     }
 
-    private void beginIdle(Level level, BlockPos pos, long now) {
+    private void beginIdle(@NotNull Level level, BlockPos pos, long now) {
         TripleLightStatus current = level.getBlockState(pos).getValue(Azd71Block.TRIPLE_LIGHT_STATUS);
-        transitionLeftRed = current.leftRed() != TripleLightStatus.LightLevel.OFF;
-        transitionRightRed = current.rightRed() != TripleLightStatus.LightLevel.OFF;
+        transitionLeftRed = current.leftRed() != LightLevel.OFF;
+        transitionRightRed = current.rightRed() != LightLevel.OFF;
         warningActive = false;
         whiteCycleStartTime = now;
         transitionStartTime = now;
@@ -144,17 +147,17 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         setChanged();
     }
 
-    private TripleLightStatus getCurrentStatus(long now, boolean hasWhiteLamp) {
-        TripleLightStatus.LightLevel off = TripleLightStatus.LightLevel.OFF;
-        TripleLightStatus.LightLevel dim = TripleLightStatus.LightLevel.DIM;
-        TripleLightStatus.LightLevel on = TripleLightStatus.LightLevel.ON;
+    private @NotNull TripleLightStatus getCurrentStatus(long now, boolean hasWhiteLamp) {
+        LightLevel off = LightLevel.OFF;
+        LightLevel dim = LightLevel.DIM;
+        LightLevel on = LightLevel.ON;
 
         if (warningActive) {
             long elapsed = Math.max(0L, now - redCycleStartTime);
             int tick = (int) (elapsed % RED_CYCLE_TICKS);
             boolean firstCycle = elapsed < RED_CYCLE_TICKS;
-            TripleLightStatus.LightLevel left;
-            TripleLightStatus.LightLevel right;
+            LightLevel left;
+            LightLevel right;
 
             if (tick == 0) {
                 left = dim;
@@ -176,12 +179,12 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
                 right = dim;
             }
 
-            TripleLightStatus.LightLevel white = hasWhiteLamp && transitionWhiteFade
+            LightLevel white = hasWhiteLamp && transitionWhiteFade
                     && elapsed < TRANSITION_TICKS ? dim : off;
             return TripleLightStatus.of(left, right, white);
         }
 
-        TripleLightStatus.LightLevel white = off;
+        LightLevel white = off;
         if (hasWhiteLamp) {
             long elapsed = Math.max(0L, now - whiteCycleStartTime);
             int tick = (int) (elapsed % WHITE_CYCLE_TICKS);
@@ -190,14 +193,14 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
         }
 
         if (transitionToIdle && now - transitionStartTime < TRANSITION_TICKS) {
-            TripleLightStatus.LightLevel left = transitionLeftRed ? dim : off;
-            TripleLightStatus.LightLevel right = transitionRightRed ? dim : off;
+            LightLevel left = transitionLeftRed ? dim : off;
+            LightLevel right = transitionRightRed ? dim : off;
             return TripleLightStatus.of(left, right, hasWhiteLamp ? dim : off);
         }
         return TripleLightStatus.of(off, off, white);
     }
 
-    private boolean hasWhiteLamp(BlockState state) {
+    private boolean hasWhiteLamp(@NotNull BlockState state) {
         return state.is(CRRCBlocks.CzSk.AZD71_WHITE_LIGHT.get());
     }
 
@@ -212,7 +215,7 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     }
 
     @Override
-    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("PowerInitialized", powerInitialized);
         tag.putBoolean("RedstonePowered", redstonePowered);
@@ -227,7 +230,7 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     }
 
     @Override
-    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadAdditional(@NotNull CompoundTag tag, HolderLookup.@NotNull Provider registries) {
         super.loadAdditional(tag, registries);
         powerInitialized = tag.getBoolean("PowerInitialized");
         redstonePowered = tag.getBoolean("RedstonePowered");
@@ -242,7 +245,7 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.@NotNull Provider registries) {
         return saveWithoutMetadata(registries);
     }
 

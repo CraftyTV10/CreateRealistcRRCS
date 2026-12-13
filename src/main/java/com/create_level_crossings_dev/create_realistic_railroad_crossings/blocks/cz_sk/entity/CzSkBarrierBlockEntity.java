@@ -9,6 +9,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.NotNull;
 
 public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
     private static final int MIN_ANIMATION_TICKS = 125;
@@ -24,12 +25,12 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
         super(CRRCBlockEntities.CzSk.CZ_SK_BARRIER.get(), pos, state);
     }
 
-    public static void tick(Level level, BlockPos pos, BlockState state, CzSkBarrierBlockEntity blockEntity) {
+    public static void tick(Level level, BlockPos pos, BlockState state, @NotNull CzSkBarrierBlockEntity blockEntity) {
         if (blockEntity.tickRotation()) blockEntity.setChanged();
         if (!level.isClientSide) blockEntity.tickAnimation(state);
     }
 
-    private void tickAnimation(BlockState state) {
+    private void tickAnimation(@NotNull BlockState state) {
         boolean powered = state.getValue(CzSkBarrierBlock.POWERED);
 
         if (!initialized) {

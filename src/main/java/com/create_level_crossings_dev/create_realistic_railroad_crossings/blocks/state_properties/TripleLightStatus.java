@@ -32,12 +32,6 @@ public enum TripleLightStatus implements StringRepresentable {
     // ALL LIGHTS OFF
     ALL_OFF(LightLevel.OFF, LightLevel.OFF, LightLevel.OFF);
 
-    public enum LightLevel {
-        OFF,
-        DIM,
-        ON
-    }
-
     private final LightLevel leftRed;
     private final LightLevel rightRed;
     private final LightLevel white;
@@ -60,7 +54,7 @@ public enum TripleLightStatus implements StringRepresentable {
         return white;
     }
 
-    public static TripleLightStatus of(LightLevel leftRed, LightLevel rightRed, LightLevel white) {
+    public static @NotNull TripleLightStatus of(LightLevel leftRed, LightLevel rightRed, LightLevel white) {
         for (TripleLightStatus status : values()) {
             if (status.leftRed == leftRed
                     && status.rightRed == rightRed

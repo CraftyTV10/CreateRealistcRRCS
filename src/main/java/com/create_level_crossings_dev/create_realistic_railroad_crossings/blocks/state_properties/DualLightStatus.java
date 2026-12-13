@@ -7,15 +7,33 @@ import java.util.Locale;
 
 public enum DualLightStatus implements StringRepresentable {
 	// LEFT
-	LEFT_LIGHT_ON,
-	LEFT_LIGHT_DIM,
+	LEFT_LIGHT_ON(LightLevel.ON, LightLevel.OFF),
+	LEFT_LIGHT_DIM(LightLevel.DIM, LightLevel.OFF),
+
 	// RIGHT
-	RIGHT_LIGHT_ON,
-	RIGHT_LIGHT_DIM,
+	RIGHT_LIGHT_ON(LightLevel.OFF, LightLevel.ON),
+	RIGHT_LIGHT_DIM(LightLevel.OFF, LightLevel.DIM),
+
 	// BOTH
-	BOTH_ON,
-	BOTH_DIM,
-	BOTH_OFF;
+	BOTH_ON(LightLevel.ON, LightLevel.ON),
+	BOTH_DIM(LightLevel.DIM, LightLevel.DIM),
+	BOTH_OFF(LightLevel.OFF, LightLevel.OFF);
+
+	private final LightLevel leftRed;
+	private final LightLevel rightRed;
+
+	DualLightStatus(LightLevel leftRed, LightLevel rightRed) {
+		this.leftRed = leftRed;
+		this.rightRed = rightRed;
+	}
+
+	public LightLevel leftRed() {
+		return leftRed;
+	}
+
+	public LightLevel rightRed() {
+		return rightRed;
+	}
 
 	@Override
 	public @NotNull String getSerializedName() {
