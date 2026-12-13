@@ -211,7 +211,7 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("PowerInitialized", powerInitialized);
         tag.putBoolean("RedstonePowered", redstonePowered);
@@ -226,7 +226,7 @@ public class Azd71BlockEntity extends FootRotatableBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         powerInitialized = tag.getBoolean("PowerInitialized");
         redstonePowered = tag.getBoolean("RedstonePowered");
