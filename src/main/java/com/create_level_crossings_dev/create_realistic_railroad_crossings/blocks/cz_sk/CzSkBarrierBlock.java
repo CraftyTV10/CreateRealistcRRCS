@@ -2,10 +2,13 @@ package com.create_level_crossings_dev.create_realistic_railroad_crossings.block
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.entity.CzSkBarrierBlockEntity;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlocks;
 import com.footdablit2310.footlib.api.generic_base.block.FootRotatableBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -112,5 +115,26 @@ public class CzSkBarrierBlock extends FootRotatableBlock implements EntityBlock 
                 CRRCBlockEntities.CzSk.CZ_SK_BARRIER.get(),
                 CzSkBarrierBlockEntity::tick
         );
+    }
+
+    @Override
+    public boolean isSignalSource(@NotNull BlockState state) {
+        return true;
+    }
+
+    @Override
+    public int getSignal(
+            @NotNull BlockState state,
+            @NotNull BlockGetter level,
+            @NotNull BlockPos pos,
+            @NotNull Direction direction
+    ) {
+        if (direction != Direction.DOWN || !state.getValue(POWERED)) {
+            return 0;
+        }
+
+        BlockState above = level.getBlockState(pos.above());
+
+        return above.is(CRRCBlocks.CzSk.AZD71.get()) ? 15 : 0;
     }
 }
