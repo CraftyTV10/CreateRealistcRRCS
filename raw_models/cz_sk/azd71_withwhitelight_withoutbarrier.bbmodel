@@ -18,6 +18,7 @@
   "unhandled_root_fields": {},
   "footlib_namespace": "create_realistic_railroad_crossings",
   "footlib_block_name": "azd71_withwhitelight_withoutbarrier",
+  "footlib_model_json_args": "{  \"transform\": {    \"translation\": [      1,      0,      1    ]  }}",
   "resolution": {
     "width": 64,
     "height": 64
@@ -9786,8 +9787,39 @@
       "primary_selected": false
     },
     {
-      "name": "red_light",
+      "name": "light_left",
       "uuid": "bd56360d-1dc3-8f26-d2c0-9e80a4177340",
+      "export": true,
+      "locked": false,
+      "scope": 0,
+      "selected": false,
+      "visibility": true,
+      "_static": {
+        "properties": {},
+        "temp_data": {}
+      },
+      "origin": [
+        -2,
+        41,
+        -11.4
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "color": 0,
+      "children": [],
+      "reset": false,
+      "shade": true,
+      "mirror_uv": false,
+      "autouv": 0,
+      "isOpen": true,
+      "primary_selected": false
+    },
+    {
+      "name": "light_right",
+      "uuid": "ab4e7778-5724-05d5-9769-fc967f72cff6",
       "export": true,
       "locked": false,
       "scope": 0,
@@ -9822,27 +9854,33 @@
     "830bdb79-d7e1-c97b-fdcb-3bbdf346cece",
     "d5e8a233-1894-48e9-269c-6d3c271490e5",
     "821a9196-c9e0-a45b-9421-6b430fcab0b3",
+    "380b63bf-3f08-7b54-3822-aa7f573f9ab1",
+    "6fa8ccc3-87ca-a416-5f5d-dd6b30c4493f",
+    "0c6d94aa-304d-1895-ac46-6c75fca7f7e4",
+    "772768f0-bd00-98ea-130f-140f014e34c7",
+    "44502976-8f96-ae06-5835-96943d7371a3",
+    "d5489204-29eb-ef44-3142-cb97b3cdc3cb",
     {
       "uuid": "bd56360d-1dc3-8f26-d2c0-9e80a4177340",
       "isOpen": true,
       "children": [
-        "4720674e-3c60-b0ac-26dd-7b19b3ab4b10",
+        "4720674e-3c60-b0ac-26dd-7b19b3ab4b10"
+      ]
+    },
+    {
+      "uuid": "ab4e7778-5724-05d5-9769-fc967f72cff6",
+      "isOpen": true,
+      "children": [
         "9aa69e87-174b-f44b-6aa1-6494f5f97a30"
       ]
     },
-    "380b63bf-3f08-7b54-3822-aa7f573f9ab1",
-    "6fa8ccc3-87ca-a416-5f5d-dd6b30c4493f",
-    "0c6d94aa-304d-1895-ac46-6c75fca7f7e4",
     {
       "uuid": "3db0fa6d-982f-7ecd-e144-55ffc7f7b6a9",
       "isOpen": true,
       "children": [
         "936cc83c-33be-e1f0-9960-eb6e52c2d09a"
       ]
-    },
-    "772768f0-bd00-98ea-130f-140f014e34c7",
-    "44502976-8f96-ae06-5835-96943d7371a3",
-    "d5489204-29eb-ef44-3142-cb97b3cdc3cb"
+    }
   ],
   "textures": [
     {
