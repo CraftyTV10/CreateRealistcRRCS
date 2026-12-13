@@ -67,7 +67,7 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("Initialized", initialized);
         tag.putBoolean("LastPowered", lastPowered);
@@ -76,7 +76,7 @@ public class CzSkBarrierBlockEntity extends FootAnimatedBlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         initialized = tag.getBoolean("Initialized");
         lastPowered = tag.getBoolean("LastPowered");
