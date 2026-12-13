@@ -1,6 +1,8 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.renderer;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.cz_sk.entity.Azd71BlockEntity;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.CRRCBlockStateProperties;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.TripleLightStatus;
 import com.footdablit2310.footlib.api.rotation.RotationRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -21,8 +23,22 @@ import org.jetbrains.annotations.NotNull;
 public class Azd71Render implements BlockEntityRenderer<Azd71BlockEntity> {
 
     private static final long RANDOM_SEED = 42L;
+    private static final int WHITE = 0xFFFFFFFF;
 
     public Azd71Render(BlockEntityRendererProvider.Context context) {
+    }
+
+    private static int getTintColor(BlockState state, int tintIndex) {
+        if (tintIndex < 0 || tintIndex >= 3
+                || !state.hasProperty(CRRCBlockStateProperties.TRIPLE_LIGHT_STATUS)) {
+            return WHITE;
+        }
+
+        int[] colors = Azd71BlockEntity.LIGHT_TINTS.get(
+                state.getValue(CRRCBlockStateProperties.TRIPLE_LIGHT_STATUS)
+        );
+
+        return colors == null ? WHITE : colors[tintIndex];
     }
 
     @Override
@@ -81,31 +97,39 @@ public class Azd71Render implements BlockEntityRenderer<Azd71BlockEntity> {
                 random,
                 modelData,
                 renderType,
-                quad -> renderQuad(quad, consumer, poseStack, packedLight, packedOverlay)
+                quad -> renderQuad(state, quad, consumer, poseStack, packedLight, packedOverlay)
         );
 
         if (!rotated) {
             random.setSeed(RANDOM_SEED);
             for (BakedQuad quad : model.getQuads(state, direction, random, modelData, renderType)) {
-                renderQuad(quad, consumer, poseStack, packedLight, packedOverlay);
+                renderQuad(state, quad, consumer, poseStack, packedLight, packedOverlay);
             }
         }
     }
 
     private static void renderQuad(
+            BlockState state,
             BakedQuad quad,
             VertexConsumer consumer,
             PoseStack poseStack,
             int packedLight,
             int packedOverlay
     ) {
+        int tint = getTintColor(state, quad.getTintIndex());
+
+        float red = ((tint >> 16) & 0xFF) / 255.0F;
+        float green = ((tint >> 8) & 0xFF) / 255.0F;
+        float blue = (tint & 0xFF) / 255.0F;
+        float alpha = ((tint >> 24) & 0xFF) / 255.0F;
+
         consumer.putBulkData(
                 poseStack.last(),
                 quad,
-                1.0F,
-                1.0F,
-                1.0F,
-                1.0F,
+                red,
+                green,
+                blue,
+                alpha,
                 packedLight,
                 packedOverlay
         );
