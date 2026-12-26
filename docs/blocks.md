@@ -1,16 +1,64 @@
-# Blocks and features
+# Blocks and block-definition packs
 
-All registered blocks are declared in `src/main/block_definitions/*.json`. Gradle validates these files and generates the static `CRRCBlocks` registration class before Java compilation. Each definition controls the registry ID, vanilla block properties, state-property set and defaults, and optional redstone output wiring.
+Blocks are registered from immutable startup block definitions. Definitions use the same namespace and directory layout as datapack resources:
 
-The runtime implementation is shared: `BehaviourBlock` provides FootLib rotation, generic block-entity creation, neighbour notifications, and optional signal output. All blocks use the single `BehaviourBlockEntity` type and the generic renderer. Block-specific runtime logic belongs in the corresponding behaviour JSON, not in a country-specific Java subclass.
+`data/<namespace>/block_definitions/<block_path>.json`
 
-## Block definition format
+The namespace is the block registry namespace. For example, a file at
+`data/polish_railways/block_definitions/railway_signal.json` registers
+`polish_railways:railway_signal`.
+
+## Installing an external block pack
+
+Place a pack directory in:
+
+`config/create_realistic_railroad_crossings/blockpacks/<pack_name>/`
 
 Example:
 
+```text
+config/create_realistic_railroad_crossings/blockpacks/polish_railways/
+├── pack.mcmeta
+├── data/
+│   └── polish_railways/
+│       └── block_definitions/
+│           └── railway_signal.json
+└── assets/
+    └── polish_railways/
+        ├── blockstates/
+        ├── models/
+        └── textures/
+```
+
+The pack name is only an installation label; the namespace comes from the directory directly below `data/`.
+A pack can provide multiple namespaces. Packs are also offered to the normal server-data and client-resource
+pack repositories so their other data resources and visual assets can be loaded normally.
+
+## Startup and reload lifecycle
+
+NeoForge's block registry is populated before world datapacks are loaded. Therefore, a normal world datapack
+cannot introduce new block registry entries. CRRC discovers block-definition pack directories during mod
+startup, before registry events, and registers their blocks and block items through `RegisterEvent`.
+
+Block definitions are not registered as a datapack reload listener and are never re-read after startup.
+
+- Server startup: discover, parse, validate, and register all definitions.
+- Registry freeze: the block registry becomes fixed for the session.
+- `/reload`: does not apply block-definition changes. New, changed, or removed definition files are ignored.
+- Restart: required to apply block-definition additions, changes, or removals.
+- Removing a pack while the server is running does not unregister its blocks or invalidate existing block entities.
+
+A resource reload may update assets supplied by an installed pack, but cannot change a registered block's
+properties, state-property set, redstone wiring, or registry ID.
+
+Duplicate IDs across built-in and external packs are fatal startup errors. Definitions are validated strictly;
+unknown fields, unknown state properties, invalid defaults, and mismatched resource paths are rejected.
+
+## Definition format
+
 ```json
 {
-  "id": "polish_gate",
+  "id": "railway_signal",
   "destroy_time": 3,
   "explosion_resistance": 5,
   "no_occlusion": true,
@@ -20,23 +68,24 @@ Example:
 }
 ```
 
-Supported state properties are currently `powered`, `has_barrier`, `crossbuck_count`, `dual_light_status`, and `triple_light_status`. Property defaults are strings matching the property's serialized value. `crossbuck_count` is an integer property limited to `1` or `2`. Adding a new Minecraft state-property type requires registering its Java `Property` instance and default parser in `BlockPropertyRegistry`; JSON does not instantiate arbitrary Java property types.
+Supported state properties are currently `powered`, `has_barrier`, `crossbuck_count`,
+`dual_light_status`, and `triple_light_status`. Adding a new property type requires a Java
+`Property` instance and default parser in `BlockPropertyRegistry`; JSON cannot instantiate arbitrary
+Java property types.
 
-The Polish signal with crossbucks is registered once as `polish_signal_with_cross`. Its default `crossbuck_count=1` selects the single-crossbuck model; `crossbuck_count=2` selects the double-crossbuck model. Use the dedicated Crossbuck Wrench on the block to toggle between the two states. The wrench does not alter `dual_light_status`.
+Optional `signal_source` enables the generic redstone output adapter. When enabled, `signal_above`
+is a comma-separated list of target block IDs. Unqualified IDs use the definition's namespace.
 
-Optional `signal_source` enables a generic redstone output adapter. `signal_above` accepts a comma-separated list of block IDs which may be directly above the source to receive its output. IDs without a namespace use this mod's namespace. The source emits toward the block above only while its `powered` property is true. The Czech/Slovak barrier targets both `azd71` and `azd71_white_light`; either AŽD71 variant therefore receives the barrier's transmitted signal when placed directly on its top face. AŽD71 blocks also continue to read ordinary neighbour redstone power from any side through the `redstone_power` input.
-
-Run `./gradlew generateBlockDefinitions` to validate and generate registrations, or simply run a normal Gradle build (generation is wired into `compileJava`). New blocks remain statically registered with NeoForge; the JSON files are build inputs, not datapacks, and cannot register blocks after registry freeze.
-
-## Current content
+## Current built-in blocks
 
 | Registry ID | Equipment |
 |---|---|
-| `polish_gate` | Polish railway crossing gate |
-| `polish_gate_long` | Long Polish railway crossing gate |
-| `polish_signal_with_cross` | Polish two-lamp signal; crossbuck count selectable with the Crossbuck Wrench |
-| `azd71` | AŽD71 signal |
-| `azd71_white_light` | AŽD71 signal with white light |
-| `cz_sk_barrier` | Czech/Slovak barrier |
+| `create_realistic_railroad_crossings:polish_gate` | Polish railway crossing gate |
+| `create_realistic_railroad_crossings:polish_gate_long` | Long Polish railway crossing gate |
+| `create_realistic_railroad_crossings:polish_signal_with_cross` | Polish two-lamp signal |
+| `create_realistic_railroad_crossings:azd71` | AŽD71 signal |
+| `create_realistic_railroad_crossings:azd71_white_light` | AŽD71 signal with white light |
+| `create_realistic_railroad_crossings:cz_sk_barrier` | Czech/Slovak barrier |
 
-Models and textures for both crossbuck configurations remain separate assets and are selected by the combined blockstate JSON. Animations, rotation definitions, and behaviour definitions remain separate resources.
+All registered blocks share `BehaviourBlock`, the generic `BehaviourBlockEntity`, and the generic
+animated renderer. Behaviour definitions remain separate startup-loaded data resources.

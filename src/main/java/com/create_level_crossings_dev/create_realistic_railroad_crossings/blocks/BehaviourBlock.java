@@ -71,7 +71,7 @@ public final class BehaviourBlock extends FootRotatableBlock implements EntityBl
     @SuppressWarnings("unchecked")
     @Override public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             @NotNull Level level, @NotNull BlockState state, @NotNull BlockEntityType<T> type) {
-        return type == CRRCBlockEntities.BEHAVIOUR.get()
+        return type == CRRCBlockEntities.BEHAVIOUR
                 ? (BlockEntityTicker<T>) (BlockEntityTicker<BehaviourBlockEntity>) BehaviourBlockEntity::tick : null;
     }
 

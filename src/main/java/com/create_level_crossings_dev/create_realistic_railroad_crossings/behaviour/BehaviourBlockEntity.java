@@ -15,7 +15,7 @@ public final class BehaviourBlockEntity extends FootAnimatedBlockEntity {
     private final BehaviourRuntime runtime;
 
     public BehaviourBlockEntity(BlockPos pos, BlockState state) {
-        super(CRRCBlockEntities.BEHAVIOUR.get(), pos, state);
+        super(CRRCBlockEntities.BEHAVIOUR, pos, state);
         ResourceLocation blockId = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
         this.runtime = new BehaviourRuntime(blockId);
     }

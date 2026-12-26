@@ -8,7 +8,7 @@ import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.LightLevel;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.TripleLightStatus;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
-import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlocks;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.BlockDefinitionRegistry;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCItems;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCSoundEvents;
 import com.footdablit2310.footlib.api.easy_register.FootEasyRegisterSystem;
@@ -20,6 +20,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.jetbrains.annotations.NotNull;
@@ -36,8 +38,12 @@ public class CreateRealisticRailroadCrossings {
 
     public CreateRealisticRailroadCrossings(IEventBus modbus, Dist dist) {
         REGISTRAR = new FootEasyRegisterSystem(MODID, modbus, MODNAME);
-        CRRCBlocks.register();
-        CRRCBlockEntities.register();
+        BlockDefinitionRegistry.load();
+        modbus.addListener(BlockDefinitionRegistry::registerBlocks);
+        modbus.addListener(BlockDefinitionRegistry::registerItems);
+        modbus.addListener(CRRCBlockEntities::register);
+        modbus.addListener(BlockDefinitionRegistry::addPackFinders);
+        NeoForge.EVENT_BUS.addListener(BlockDefinitionRegistry::addCreativeTabEntries);
         CRRCSoundEvents.register();
         CRRCItems.register();
         BuiltinBehaviourRegistry.register();
@@ -57,10 +63,15 @@ public class CreateRealisticRailroadCrossings {
     }
 
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
-        event.register((state, level, pos, tintIndex) -> dualLightColor(state, tintIndex),
-                CRRCBlocks.POLISH_SIGNAL_WITH_CROSS.get());
-        event.register((state, level, pos, tintIndex) -> tripleLightColor(state, tintIndex),
-                CRRCBlocks.AZD71.get(), CRRCBlocks.AZD71_WHITE_LIGHT.get());
+        for (var block : BlockDefinitionRegistry.blocks().values()) {
+            var defaultState = block.defaultBlockState();
+            if (defaultState.hasProperty(CRRCBlockStateProperties.DUAL_LIGHT_STATUS)) {
+                event.register((state, level, pos, tintIndex) -> dualLightColor(state, tintIndex), block);
+            }
+            if (defaultState.hasProperty(CRRCBlockStateProperties.TRIPLE_LIGHT_STATUS)) {
+                event.register((state, level, pos, tintIndex) -> tripleLightColor(state, tintIndex), block);
+            }
+        }
     }
 
     private static int dualLightColor(BlockState state, int tintIndex) {
