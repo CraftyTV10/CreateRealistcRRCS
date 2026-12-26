@@ -30,7 +30,7 @@ public final class BlockPropertyRegistry {
     private static BlockState apply(BlockState state, String id, String value) {
         Property property = get(id);
         Comparable parsed;
-        if (property == BlockStateProperties.POWERED || property.getValueClass() == Boolean.class) {
+        if (id.equals("powered") || id.equals("has_barrier")) {
             parsed = Boolean.valueOf(value);
         } else if (property == CRRCBlockStateProperties.DUAL_LIGHT_STATUS) {
             parsed = DualLightStatus.valueOf(value.toUpperCase(java.util.Locale.ROOT));
