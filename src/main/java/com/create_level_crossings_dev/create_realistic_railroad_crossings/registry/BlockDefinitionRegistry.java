@@ -200,7 +200,7 @@ public final class BlockDefinitionRegistry {
             if (definition.noOcclusion()) properties.noOcclusion();
             BehaviourBlock block = BehaviourBlock.create(properties,
                     List.copyOf(definition.properties().keySet()), definition.properties(),
-                    definition.signalSource(), definition.signalAbove());
+                    definition.signalSource(), definition.signalAbove(), id.getNamespace());
             helper.register(id, block);
             BLOCKS.put(id, block);
         }));

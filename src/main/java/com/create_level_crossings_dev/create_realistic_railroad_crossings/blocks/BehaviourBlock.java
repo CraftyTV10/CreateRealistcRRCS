@@ -38,20 +38,21 @@ public final class BehaviourBlock extends FootRotatableBlock implements EntityBl
     private final boolean signalSource;
     private final Set<ResourceLocation> signalAbove;
 
-    private BehaviourBlock(Properties properties, Map<String, String> defaults, boolean signalSource, String signalAbove) {
+    private BehaviourBlock(Properties properties, Map<String, String> defaults, boolean signalSource,
+            String signalAbove, String defaultNamespace) {
         super(properties);
         this.defaults = Map.copyOf(defaults);
         this.signalSource = signalSource;
-        this.signalAbove = parseSignalTargets(signalAbove);
+        this.signalAbove = parseSignalTargets(signalAbove, defaultNamespace);
         registerDefaultState(BlockPropertyRegistry.applyDefaults(stateDefinition.any(), this.defaults));
     }
 
     public static BehaviourBlock create(Properties properties, List<String> propertyIds, Map<String, String> defaults,
-                                        boolean signalSource, String signalAbove) {
+                                        boolean signalSource, String signalAbove, String defaultNamespace) {
         if (CONSTRUCTION_PROPERTIES.get() != null) throw new IllegalStateException("Nested block construction");
         CONSTRUCTION_PROPERTIES.set(List.copyOf(propertyIds));
         try {
-            return new BehaviourBlock(properties, defaults, signalSource, signalAbove);
+            return new BehaviourBlock(properties, defaults, signalSource, signalAbove, defaultNamespace);
         } finally {
             CONSTRUCTION_PROPERTIES.remove();
         }
@@ -102,7 +103,7 @@ public final class BehaviourBlock extends FootRotatableBlock implements EntityBl
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private static Set<ResourceLocation> parseSignalTargets(String configuredTargets) {
+    private static Set<ResourceLocation> parseSignalTargets(String configuredTargets, String defaultNamespace) {
         if (configuredTargets == null || configuredTargets.isBlank()) return Set.of();
         return java.util.Arrays.stream(configuredTargets.split(","))
                 .map(String::trim)
@@ -111,7 +112,7 @@ public final class BehaviourBlock extends FootRotatableBlock implements EntityBl
                     ResourceLocation id = ResourceLocation.tryParse(
                             target.indexOf(':') >= 0
                                     ? target
-                                    : "create_realistic_railroad_crossings:" + target);
+                                    : defaultNamespace + ":" + target);
                     if (id == null) throw new IllegalArgumentException("Invalid signal_above block ID: " + target);
                     return id;
                 })
