@@ -58,7 +58,7 @@ public class CreateRealisticRailroadCrossings {
 
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> dualLightColor(state, tintIndex),
-                CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_1.get(), CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_2.get());
+                CRRCBlocks.POLISH_SIGNAL_WITH_CROSS.get());
         event.register((state, level, pos, tintIndex) -> tripleLightColor(state, tintIndex),
                 CRRCBlocks.AZD71.get(), CRRCBlocks.AZD71_WHITE_LIGHT.get());
     }

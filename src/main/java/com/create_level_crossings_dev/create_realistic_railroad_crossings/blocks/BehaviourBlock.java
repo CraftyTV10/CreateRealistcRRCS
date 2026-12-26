@@ -3,12 +3,18 @@ package com.create_level_crossings_dev.create_realistic_railroad_crossings.block
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.BehaviourBlockEntity;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.BlockPropertyRegistry;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCItems;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.CRRCBlockStateProperties;
 import com.footdablit2310.footlib.api.generic_base.block.FootRotatableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.item.ItemInteractionResult;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -76,6 +82,22 @@ public final class BehaviourBlock extends FootRotatableBlock implements EntityBl
             @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos, boolean movedByPiston) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof BehaviourBlockEntity entity) entity.onNeighbourChanged();
+    }
+
+    @Override
+    public @NotNull ItemInteractionResult useItemOn(@NotNull ItemStack stack, @NotNull BlockState state,
+            @NotNull Level level, @NotNull BlockPos pos, @NotNull Player player,
+            @NotNull InteractionHand hand, @NotNull BlockHitResult hit) {
+        if (!stack.is(CRRCItems.Poland.CROSSBUCK_WRENCH.get())
+                || !state.hasProperty(CRRCBlockStateProperties.CROSSBUCK_COUNT)) {
+            return super.useItemOn(stack, state, level, pos, player, hand, hit);
+        }
+        if (!level.isClientSide) {
+            int current = state.getValue(CRRCBlockStateProperties.CROSSBUCK_COUNT);
+            int next = current == 1 ? 2 : 1;
+            level.setBlock(pos, state.setValue(CRRCBlockStateProperties.CROSSBUCK_COUNT, next), Block.UPDATE_ALL);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override public boolean isSignalSource(@NotNull BlockState state) { return signalSource || super.isSignalSource(state); }

@@ -1,9 +1,10 @@
 {
-  "id": "polish_signal_with_cross_2",
+  "id": "polish_signal_with_cross",
   "destroy_time": 3,
   "explosion_resistance": 5,
   "no_occlusion": true,
   "properties": {
+    "crossbuck_count": "1",
     "dual_light_status": "both_off"
   }
 }

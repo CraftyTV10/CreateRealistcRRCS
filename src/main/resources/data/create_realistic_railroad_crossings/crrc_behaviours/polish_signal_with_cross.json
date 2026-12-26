@@ -1,5 +1,5 @@
 {
-  "id": "create_realistic_railroad_crossings:polish_signal_with_cross_1",
+  "id": "create_realistic_railroad_crossings:polish_signal_with_cross",
   "on_tick": [],
   "state_machines": [
     {

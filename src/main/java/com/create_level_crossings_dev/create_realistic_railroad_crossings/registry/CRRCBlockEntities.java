@@ -15,7 +15,7 @@ public final class CRRCBlockEntities {
         BEHAVIOUR = REGISTRAR.blockEntity("behaviour", BehaviourBlockEntity::new)
                 .validBlocks(CRRCBlocks.AZD71, CRRCBlocks.AZD71_WHITE_LIGHT, CRRCBlocks.CZ_SK_BARRIER,
                         CRRCBlocks.POLISH_GATE, CRRCBlocks.POLISH_GATE_LONG,
-                        CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_1, CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_2)
+                        CRRCBlocks.POLISH_SIGNAL_WITH_CROSS)
                 .register();
     }
 }

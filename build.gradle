@@ -20,6 +20,7 @@ tasks.register('generateBlockDefinitions') {
         def validDefaults = [
             powered: ['true', 'false'] as Set,
             has_barrier: ['true', 'false'] as Set,
+            crossbuck_count: ['1', '2'] as Set,
             dual_light_status: ['left_light_on', 'left_light_dim', 'right_light_on', 'right_light_dim', 'both_on', 'both_dim', 'both_off'] as Set,
             triple_light_status: ['left_light_on', 'left_light_dim', 'right_light_on', 'right_light_dim', 'both_on', 'both_dim', 'white_on', 'white_dim', 'left_white_dim', 'right_white_dim', 'left_on_white_dim', 'right_on_white_dim', 'both_white_dim', 'all_off'] as Set
         ]

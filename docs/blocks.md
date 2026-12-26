@@ -20,7 +20,9 @@ Example:
 }
 ```
 
-Supported state properties are currently `powered`, `has_barrier`, `dual_light_status`, and `triple_light_status`. Property defaults are strings matching the property's serialized value. Adding a new Minecraft state-property type requires registering its Java `Property` instance and default parser in `BlockPropertyRegistry`; JSON does not instantiate arbitrary Java property types.
+Supported state properties are currently `powered`, `has_barrier`, `crossbuck_count`, `dual_light_status`, and `triple_light_status`. Property defaults are strings matching the property's serialized value. `crossbuck_count` is an integer property limited to `1` or `2`. Adding a new Minecraft state-property type requires registering its Java `Property` instance and default parser in `BlockPropertyRegistry`; JSON does not instantiate arbitrary Java property types.
+
+The Polish signal with crossbucks is registered once as `polish_signal_with_cross`. Its default `crossbuck_count=1` selects the single-crossbuck model; `crossbuck_count=2` selects the double-crossbuck model. Use the dedicated Crossbuck Wrench on the block to toggle between the two states. The wrench does not alter `dual_light_status`.
 
 Optional `signal_source` enables a generic redstone output adapter. `signal_above` names the block ID which must be directly above the source for it to emit power.
 
@@ -32,10 +34,9 @@ Run `./gradlew generateBlockDefinitions` to validate and generate registrations,
 |---|---|
 | `polish_gate` | Polish railway crossing gate |
 | `polish_gate_long` | Long Polish railway crossing gate |
-| `polish_signal_with_cross_1` | Polish two-lamp signal, one crossbuck |
-| `polish_signal_with_cross_2` | Polish two-lamp signal, two crossbucks |
+| `polish_signal_with_cross` | Polish two-lamp signal; crossbuck count selectable with the Crossbuck Wrench |
 | `azd71` | AŽD71 signal |
 | `azd71_white_light` | AŽD71 signal with white light |
 | `cz_sk_barrier` | Czech/Slovak barrier |
 
-Models, textures, blockstate JSON, animations, rotation definitions, and behaviour definitions remain separate assets/resources. Their names continue to match the generated registry IDs.
+Models and textures for both crossbuck configurations remain separate assets and are selected by the combined blockstate JSON. Animations, rotation definitions, and behaviour definitions remain separate resources.
