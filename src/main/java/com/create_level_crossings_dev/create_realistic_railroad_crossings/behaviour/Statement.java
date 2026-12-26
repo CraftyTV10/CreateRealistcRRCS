@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -42,7 +43,9 @@ public sealed interface Statement permits Statement.If, Statement.Action {
             List<Statement> selected = result ? branch.thenStatements() : branch.elseStatements();
             for (Statement statement : selected) statement.execute(context, depth + 1);
         } else if (this instanceof Action action) {
-            ActionRegistry.execute(action.id(), action.parameters(), context);
+            Map<String, com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.ConditionValue> resolved = new HashMap<>();
+            action.parameters().forEach((key, value) -> resolved.put(key, value.resolve(context::resolveInput)));
+            ActionRegistry.execute(action.id(), Map.copyOf(resolved), context);
         }
     }
 

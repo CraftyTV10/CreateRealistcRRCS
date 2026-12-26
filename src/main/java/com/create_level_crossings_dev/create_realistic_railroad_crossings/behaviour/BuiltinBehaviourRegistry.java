@@ -45,7 +45,10 @@ public final class BuiltinBehaviourRegistry {
                 throw new BehaviourExecutionException("Unknown boolean block property: " + name.value());
             }
             var next = context.blockState().setValue(booleanProperty, bool.value());
-            if (next != context.blockState()) context.level().setBlock(context.position(), next, 3);
+            if (next != context.blockState()) {
+                context.level().setBlock(context.position(), next, 3);
+                context.blockEntity().setChanged();
+            }
         });
 
         ActionRegistry.register("set_enum_property", (parameters, context) -> {
@@ -183,6 +186,9 @@ public final class BuiltinBehaviourRegistry {
         Comparable parsed = (Comparable) property.getValue(value).orElseThrow(
                 () -> new BehaviourExecutionException("Invalid value '" + value + "' for property " + property.getName()));
         var next = context.blockState().setValue(property, parsed);
-        if (next != context.blockState()) context.level().setBlock(context.position(), next, 3);
+        if (next != context.blockState()) {
+            context.level().setBlock(context.position(), next, 3);
+            context.blockEntity().setChanged();
+        }
     }
 }

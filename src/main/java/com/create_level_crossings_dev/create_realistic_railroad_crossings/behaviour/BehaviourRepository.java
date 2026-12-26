@@ -56,15 +56,37 @@ public final class BehaviourRepository {
                         throw new IllegalArgumentException("Unknown transition target '" + transition.target()
                                 + "' in behaviour " + definition.id());
                     }
+                    validateCondition(transition.condition(), definition.id());
                     transition.actions().forEach(statement -> validateStatement(statement, definition.id()));
                 })));
     }
 
+    private static void validateCondition(com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.Condition condition,
+                                          ResourceLocation behaviourId) {
+        for (String input : condition.inputReferences()) validateInput(input, behaviourId);
+    }
+
+    private static void validateInput(String input, ResourceLocation behaviourId) {
+        boolean dynamic = input.startsWith("timer_remaining:") && input.length() > "timer_remaining:".length()
+                || input.startsWith("variable:") && input.length() > "variable:".length();
+        if (!dynamic && !InputRegistry.contains(input)) {
+            throw new IllegalArgumentException("Behaviour " + behaviourId + " references unknown input '" + input + "'");
+        }
+    }
+
     private static void validateStatement(Statement statement, ResourceLocation id) {
-        if (statement instanceof Statement.Action action && !ActionRegistry.contains(action.id())) {
-            throw new IllegalArgumentException("Behaviour " + id + " references unregistered action '" + action.id() + "'");
+        if (statement instanceof Statement.Action action) {
+            if (!ActionRegistry.contains(action.id())) {
+                throw new IllegalArgumentException("Behaviour " + id + " references unregistered action '" + action.id() + "'");
+            }
+            action.parameters().values().forEach(value -> {
+                if (value instanceof com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.ConditionValue.InputReference input) {
+                    validateInput(input.id(), id);
+                }
+            });
         }
         if (statement instanceof Statement.If branch) {
+            validateCondition(branch.condition(), id);
             branch.thenStatements().forEach(child -> validateStatement(child, id));
             branch.elseStatements().forEach(child -> validateStatement(child, id));
         }

@@ -5,6 +5,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiFunction;
@@ -44,6 +45,33 @@ public sealed interface Condition permits
     String type();
 
     List<Condition> children();
+
+    default List<String> inputReferences() {
+        List<String> references = new ArrayList<>();
+        for (Condition child : children()) references.addAll(child.inputReferences());
+        if (this instanceof Equals value) {
+            collectInput(value.left(), references); collectInput(value.right(), references);
+        } else if (this instanceof NotEquals value) {
+            collectInput(value.left(), references); collectInput(value.right(), references);
+        } else if (this instanceof GreaterThan value) {
+            collectInput(value.left(), references); collectInput(value.right(), references);
+        } else if (this instanceof GreaterThanOrEquals value) {
+            collectInput(value.left(), references); collectInput(value.right(), references);
+        } else if (this instanceof LessThan value) {
+            collectInput(value.left(), references); collectInput(value.right(), references);
+        } else if (this instanceof LessThanOrEquals value) {
+            collectInput(value.left(), references); collectInput(value.right(), references);
+        } else if (this instanceof IsNull value) {
+            collectInput(value.value(), references);
+        } else if (this instanceof IsNotNull value) {
+            collectInput(value.value(), references);
+        }
+        return List.copyOf(references);
+    }
+
+    private static void collectInput(ConditionValue value, List<String> references) {
+        if (value instanceof ConditionValue.InputReference input) references.add(input.id());
+    }
 
     boolean evaluateInternal(ConditionValue.InputResolver resolver, int depth);
 
@@ -131,11 +159,15 @@ public sealed interface Condition permits
     }
 
     private static DataResult<Condition> validateLimits(Condition condition) {
-        int nodes = countNodes(condition, 1);
-        if (nodes > MAX_NODES) {
-            return DataResult.error(() -> "Condition exceeds maximum node count of " + MAX_NODES);
+        try {
+            int nodes = countNodes(condition, 1);
+            if (nodes > MAX_NODES) {
+                return DataResult.error(() -> "Condition exceeds maximum node count of " + MAX_NODES);
+            }
+            return DataResult.success(condition);
+        } catch (ConditionEvaluationException exception) {
+            return DataResult.error(exception::getMessage);
         }
-        return DataResult.success(condition);
     }
 
     private static int countNodes(Condition condition, int depth) {
