@@ -14,6 +14,7 @@ public final class BehaviourBlockEntityRenderer extends FootAnimatedBlockEntityR
     @Override public void render(@NotNull BehaviourBlockEntity entity, float partialTick,
             @NotNull PoseStack poseStack, @NotNull MultiBufferSource bufferSource,
             int packedLight, int packedOverlay) {
+        PolishSignalLoopSound.ensurePlaying(entity.getBlockPos(), entity.getBlockState());
         poseStack.pushPose();
         try {
             RotationRenderHelper.apply(poseStack, entity);
