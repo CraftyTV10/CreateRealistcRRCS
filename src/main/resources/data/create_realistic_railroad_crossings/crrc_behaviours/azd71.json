@@ -72,15 +72,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "left_light_dim"
+                      "VALUE": "DIM"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 },
@@ -117,15 +131,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -144,15 +172,15 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "left_light_on"
+                      "VALUE": "ON"
                     }
                   }
                 }
@@ -179,15 +207,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -206,15 +248,15 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "left_light_dim"
+                      "VALUE": "DIM"
                     }
                   }
                 }
@@ -241,15 +283,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -268,15 +324,15 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -303,15 +359,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -330,15 +400,15 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "right_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "right_light_dim"
+                      "VALUE": "DIM"
                     }
                   }
                 }
@@ -365,15 +435,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -392,15 +476,15 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "right_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "right_light_on"
+                      "VALUE": "ON"
                     }
                   }
                 }
@@ -427,15 +511,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -454,15 +552,15 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "right_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "right_light_dim"
+                      "VALUE": "DIM"
                     }
                   }
                 }
@@ -489,15 +587,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -516,15 +628,15 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "right_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -551,15 +663,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -581,15 +707,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "left_light_dim"
+                      "VALUE": "DIM"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }
@@ -611,15 +751,29 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
-                  "ID": "set_enum_property",
+                  "ID": "set_light_component",
                   "PARAMETERS": {
-                    "property": {
+                    "component": {
                       "TYPE": "STRING",
-                      "VALUE": "triple_light_status"
+                      "VALUE": "left_red"
                     },
-                    "value": {
+                    "level": {
                       "TYPE": "STRING",
-                      "VALUE": "all_off"
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
                     }
                   }
                 }

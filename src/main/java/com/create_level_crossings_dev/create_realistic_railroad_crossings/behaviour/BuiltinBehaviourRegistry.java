@@ -1,6 +1,9 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.ConditionValue;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.CRRCBlockStateProperties;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.LightLevel;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.TripleLightStatus;
 import com.footdablit2310.footlib.api.animation.AnimationAPI;
 import com.footdablit2310.footlib.api.animation.FootAnimatedBlockEntity;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -55,6 +58,35 @@ public final class BuiltinBehaviourRegistry {
             Property<?> property = context.blockState().getBlock().getStateDefinition().getProperty(name.value());
             if (property == null) throw new BehaviourExecutionException("Unknown block property: " + name.value());
             setEnumProperty(context, property, serialized.value());
+        });
+
+        ActionRegistry.register("set_light_component", (parameters, context) -> {
+            ConditionValue componentValue = parameters.get("component");
+            ConditionValue levelValue = parameters.get("level");
+            if (!(componentValue instanceof ConditionValue.StringValue component)
+                    || !(levelValue instanceof ConditionValue.StringValue level)) {
+                throw new BehaviourExecutionException("set_light_component requires string 'component' and 'level'");
+            }
+            LightLevel light;
+            try { light = LightLevel.valueOf(level.value().toUpperCase(java.util.Locale.ROOT)); }
+            catch (IllegalArgumentException exception) { throw new BehaviourExecutionException("Unknown light level: " + level.value()); }
+            String key = component.value();
+            if (!key.equals("left_red") && !key.equals("right_red") && !key.equals("white")) {
+                throw new BehaviourExecutionException("Unknown light component: " + key);
+            }
+            LightLevel left = variableLight(context, "left_red");
+            LightLevel right = variableLight(context, "right_red");
+            LightLevel white = variableLight(context, "white");
+            if (key.equals("left_red")) left = light;
+            else if (key.equals("right_red")) right = light;
+            else white = light;
+            context.variables().put("light_left_red", left.name());
+            context.variables().put("light_right_red", right.name());
+            context.variables().put("light_white", white.name());
+            TripleLightStatus status = TripleLightStatus.of(left, right, white);
+            var next = context.blockState().setValue(CRRCBlockStateProperties.TRIPLE_LIGHT_STATUS, status);
+            if (next != context.blockState()) context.level().setBlock(context.position(), next, 3);
+            context.blockEntity().setChanged();
         });
 
         ActionRegistry.register("set_block_state", (parameters, context) -> {
@@ -129,6 +161,13 @@ public final class BuiltinBehaviourRegistry {
             var event = BuiltInRegistries.SOUND_EVENT.get(location);
             context.level().playSound(null, context.position(), event, SoundSource.BLOCKS, 1.0F, 1.0F);
         });
+    }
+
+    private static LightLevel variableLight(ExecutionContext context, String component) {
+        Object value = context.variables().get("light_" + component);
+        if (!(value instanceof String string)) return LightLevel.OFF;
+        try { return LightLevel.valueOf(string); }
+        catch (IllegalArgumentException ignored) { return LightLevel.OFF; }
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
