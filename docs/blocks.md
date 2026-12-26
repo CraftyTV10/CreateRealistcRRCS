@@ -24,7 +24,7 @@ Supported state properties are currently `powered`, `has_barrier`, `crossbuck_co
 
 The Polish signal with crossbucks is registered once as `polish_signal_with_cross`. Its default `crossbuck_count=1` selects the single-crossbuck model; `crossbuck_count=2` selects the double-crossbuck model. Use the dedicated Crossbuck Wrench on the block to toggle between the two states. The wrench does not alter `dual_light_status`.
 
-Optional `signal_source` enables a generic redstone output adapter. `signal_above` names the block ID which must be directly above the source for it to emit power.
+Optional `signal_source` enables a generic redstone output adapter. `signal_above` accepts a comma-separated list of block IDs which may be directly above the source to receive its output. IDs without a namespace use this mod's namespace. The source emits toward the block above only while its `powered` property is true. The Czech/Slovak barrier targets both `azd71` and `azd71_white_light`; either AŽD71 variant therefore receives the barrier's transmitted signal when placed directly on its top face. AŽD71 blocks also continue to read ordinary neighbour redstone power from any side through the `redstone_power` input.
 
 Run `./gradlew generateBlockDefinitions` to validate and generate registrations, or simply run a normal Gradle build (generation is wired into `compileJava`). New blocks remain statically registered with NeoForge; the JSON files are build inputs, not datapacks, and cannot register blocks after registry freeze.
 

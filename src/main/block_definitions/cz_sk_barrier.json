@@ -7,5 +7,5 @@
     "powered": "false"
   },
   "signal_source": true,
-  "signal_above": "azd71"
+  "signal_above": "azd71,azd71_white_light"
 }

@@ -30,18 +30,19 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public final class BehaviourBlock extends FootRotatableBlock implements EntityBlock {
     private static final ThreadLocal<List<String>> CONSTRUCTION_PROPERTIES = new ThreadLocal<>();
     private final Map<String, String> defaults;
     private final boolean signalSource;
-    private final String signalAbove;
+    private final Set<ResourceLocation> signalAbove;
 
     private BehaviourBlock(Properties properties, Map<String, String> defaults, boolean signalSource, String signalAbove) {
         super(properties);
         this.defaults = Map.copyOf(defaults);
         this.signalSource = signalSource;
-        this.signalAbove = signalAbove;
+        this.signalAbove = parseSignalTargets(signalAbove);
         registerDefaultState(BlockPropertyRegistry.applyDefaults(stateDefinition.any(), this.defaults));
     }
 
@@ -101,13 +102,35 @@ public final class BehaviourBlock extends FootRotatableBlock implements EntityBl
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    @Override public boolean isSignalSource(@NotNull BlockState state) { return signalSource || super.isSignalSource(state); }
+    private static Set<ResourceLocation> parseSignalTargets(String configuredTargets) {
+        if (configuredTargets == null || configuredTargets.isBlank()) return Set.of();
+        return java.util.Arrays.stream(configuredTargets.split(","))
+                .map(String::trim)
+                .filter(target -> !target.isEmpty())
+                .map(target -> {
+                    ResourceLocation id = ResourceLocation.tryParse(
+                            target.indexOf(':') >= 0
+                                    ? target
+                                    : "create_realistic_railroad_crossings:" + target);
+                    if (id == null) throw new IllegalArgumentException("Invalid signal_above block ID: " + target);
+                    return id;
+                })
+                .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    }
+
+    @Override public boolean isSignalSource(@NotNull BlockState state) {
+        return signalSource || super.isSignalSource(state);
+    }
+
     @Override public int getSignal(@NotNull BlockState state, @NotNull BlockGetter level,
             @NotNull BlockPos pos, @NotNull Direction direction) {
-        if (!signalSource || direction != Direction.DOWN || !state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
-                || !state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) return 0;
-        Block above = level.getBlockState(pos.above()).getBlock();
-        ResourceLocation target = ResourceLocation.tryParse("create_realistic_railroad_crossings:" + signalAbove);
-        return target != null && target.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(above)) ? 15 : 0;
+        if (!signalSource || direction != Direction.DOWN
+                || !state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
+                || !state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
+            return 0;
+        }
+        ResourceLocation target = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(
+                level.getBlockState(pos.above()).getBlock());
+        return target != null && signalAbove.contains(target) ? 15 : 0;
     }
 }
