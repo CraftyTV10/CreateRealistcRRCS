@@ -283,13 +283,13 @@ Validation is performed in distinct stages:
 4. **Semantic validation:** valid durations, reachable/valid state transitions where checkable, and action/context compatibility.
 5. **Runtime checks:** world availability, loaded targets, and other conditions that cannot be guaranteed during loading.
 
-Use bounded recursion and bounded total node/statement counts. Unknown fields and unknown identifiers should produce useful diagnostics rather than being silently interpreted.
+Use bounded recursion and bounded total node/statement counts. Unknown condition/value discriminators and unknown input identifiers should produce useful diagnostics. Strict rejection of unrelated extra JSON object keys remains a validation hardening task.
 
 No arbitrary Java, Python, shell, or other script execution is permitted from datapack JSON. No runtime Java source compilation or dynamic class generation is required.
 
 ## Performance and execution safety
 
-- Use short-circuit Boolean evaluation.
+- Use short-circuit Boolean evaluation. The recursive condition Codec validates depth and node limits as each nested condition is decoded.
 - Prefer event-driven evaluation when a relevant input changes.
 - Schedule time-dependent checks and timer expirations rather than reevaluating every full behaviour tree every tick.
 - Bound expression depth, statement depth, node count, action count, timer count, and transitions per evaluation cycle.
