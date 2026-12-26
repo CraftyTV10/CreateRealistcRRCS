@@ -50,7 +50,7 @@ tasks.register('generateBlockDefinitions') {
         lines << ''
         lines << 'public final class CRRCBlocks {'
         lines << '    private static final FootEasyRegisterSystem REGISTRAR = CRRCUtils.REGISTRAR;'
-        definitions.each { d -> lines << "    public static DeferredHolder<Block, Block> ${d.id.toUpperCase(java.util.Locale.ROOT)};" }
+        definitions.each { d -> lines << "    public static DeferredHolder<Block, BehaviourBlock> ${d.id.toUpperCase(java.util.Locale.ROOT)};" }
         lines << '    private CRRCBlocks() {}'
         lines << '    public static void register() {'
         definitions.each { d ->
