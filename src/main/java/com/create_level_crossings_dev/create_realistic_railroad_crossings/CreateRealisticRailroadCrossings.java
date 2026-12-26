@@ -20,7 +20,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -43,11 +42,11 @@ public class CreateRealisticRailroadCrossings {
         modbus.addListener(BlockDefinitionRegistry::registerItems);
         modbus.addListener(CRRCBlockEntities::register);
         modbus.addListener(BlockDefinitionRegistry::registerPackFinders);
-        NeoForge.EVENT_BUS.addListener(BlockDefinitionRegistry::addCreativeTabEntries);
+        modbus.addListener(BlockDefinitionRegistry::addCreativeTabEntries);
         CRRCSoundEvents.register();
         CRRCItems.register();
         BuiltinBehaviourRegistry.register();
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+        NeoForge.EVENT_BUS.addListener(
                 (ServerStartedEvent event) -> BehaviourRepository.load(event.getServer()));
         if (dist.isClient()) {
             modbus.addListener(CreateRealisticRailroadCrossings::registerRenderers);
