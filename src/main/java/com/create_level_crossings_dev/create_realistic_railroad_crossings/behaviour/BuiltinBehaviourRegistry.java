@@ -198,8 +198,12 @@ public final class BuiltinBehaviourRegistry {
 
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static void setEnumProperty(ExecutionContext context, Property property, String value) {
-        Comparable parsed = (Comparable) property.getValue(value).orElseThrow(
-                () -> new BehaviourExecutionException("Invalid value '" + value + "' for property " + property.getName()));
+        var parsedValue = property.getValue(value);
+        if (parsedValue.isEmpty()) {
+            throw new BehaviourExecutionException(
+                    "Invalid value '" + value + "' for property " + property.getName());
+        }
+        Comparable parsed = (Comparable) parsedValue.get();
         var next = context.blockState().setValue(property, parsed);
         if (next != context.blockState()) {
             context.level().setBlock(context.position(), next, 3);
