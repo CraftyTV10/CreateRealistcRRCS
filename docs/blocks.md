@@ -1,60 +1,46 @@
 # Blocks and block-definition packs
 
-Blocks are registered from immutable startup block definitions. Definitions use the same namespace and directory layout as datapack resources:
+CRRC can register blocks from definitions supplied by the mod itself or by external block packs. Definitions use datapack-style paths and resource namespaces, but they are loaded at mod startup rather than by the world's datapack reload system.
 
-`data/<namespace>/block_definitions/<block_path>.json`
+## External pack location
 
-The namespace is the block registry namespace. For example, a file at
-`data/polish_railways/block_definitions/railway_signal.json` registers
-`polish_railways:railway_signal`.
-
-## Installing an external block pack
-
-Place a pack directory in:
+Place each external pack in its own directory:
 
 `config/create_realistic_railroad_crossings/blockpacks/<pack_name>/`
 
 Example:
 
 ```text
-config/create_realistic_railroad_crossings/blockpacks/polish_railways/
-├── pack.mcmeta
-├── data/
-│   └── polish_railways/
-│       └── block_definitions/
-│           └── railway_signal.json
-└── assets/
-    └── polish_railways/
-        ├── blockstates/
-        ├── models/
-        └── textures/
+config/
+└── create_realistic_railroad_crossings/
+    └── blockpacks/
+        └── polish_railways/
+            ├── pack.mcmeta
+            ├── data/
+            │   └── polish_railways/
+            │       └── block_definitions/
+            │           └── railway_signal.json
+            └── assets/
+                └── polish_railways/
+                    ├── blockstates/
+                    ├── models/
+                    ├── textures/
+                    └── lang/
 ```
 
-The pack name is only an installation label; the namespace comes from the directory directly below `data/`.
-A pack can provide multiple namespaces. Packs are also offered to the normal server-data and client-resource
-pack repositories so their other data resources and visual assets can be loaded normally.
+The folder name (`polish_railways` in this example) is an installation label. It does not determine the block namespace. The namespace is the directory immediately below `data/`.
 
-## Startup and reload lifecycle
+The example definition registers:
 
-NeoForge's block registry is populated before world datapacks are loaded. Therefore, a normal world datapack
-cannot introduce new block registry entries. CRRC discovers block-definition pack directories during mod
-startup, before registry events, and registers their blocks and block items through `RegisterEvent`.
+`polish_railways:railway_signal`
 
-Block definitions are not registered as a datapack reload listener and are never re-read after startup.
+A pack may contain more than one namespace, and each namespace may contain multiple block definitions. Definition files may be nested below `block_definitions/`; their relative path, without `.json`, becomes the block path.
 
-- Server startup: discover, parse, validate, and register all definitions.
-- Registry freeze: the block registry becomes fixed for the session.
-- `/reload`: does not apply block-definition changes. New, changed, or removed definition files are ignored.
-- Restart: required to apply block-definition additions, changes, or removals.
-- Removing a pack while the server is running does not unregister its blocks or invalidate existing block entities.
+A pack directory must contain a `data/` directory to be discovered by the current loader. If `pack.mcmeta` is missing, CRRC creates basic metadata for the pack. Supplying your own metadata is recommended when you need a custom description or pack-format settings.
 
-A resource reload may update assets supplied by an installed pack, but cannot change a registered block's
-properties, state-property set, redstone wiring, or registry ID.
+## Block definition format
 
-Duplicate IDs across built-in and external packs are fatal startup errors. Definitions are validated strictly;
-unknown fields, unknown state properties, invalid defaults, and mismatched resource paths are rejected.
-
-## Definition format
+A definition is a JSON object. The following is a minimal example:
 
 ```json
 {
@@ -68,13 +54,89 @@ unknown fields, unknown state properties, invalid defaults, and mismatched resou
 }
 ```
 
-Supported state properties are currently `powered`, `has_barrier`, `crossbuck_count`,
-`dual_light_status`, and `triple_light_status`. Adding a new property type requires a Java
-`Property` instance and default parser in `BlockPropertyRegistry`; JSON cannot instantiate arbitrary
-Java property types.
+| Field | Required | Meaning |
+|---|---:|---|
+| `id` | Yes | Block path only. It must match the JSON file's relative path. The namespace comes from the containing `data/<namespace>/` directory. |
+| `destroy_time` | No | Block destroy time. Defaults to `3`. Must be non-negative. |
+| `explosion_resistance` | No | Explosion resistance. Defaults to `5`. Must be non-negative. |
+| `no_occlusion` | No | Whether the block uses `noOcclusion`. Defaults to `true`. |
+| `properties` | Yes | Object mapping registered block-state property names to their default values. Values must be strings. |
+| `signal_source` | No | Enables the generic redstone output adapter. Defaults to `false`. |
+| `signal_above` | When signal source is enabled | Comma-separated block IDs that may receive the block's upward redstone output. |
 
-Optional `signal_source` enables the generic redstone output adapter. When enabled, `signal_above`
-is a comma-separated list of target block IDs. Unqualified IDs use the definition's namespace.
+For example, the following definition configures a barrier as an upward signal source for two signal variants:
+
+```json
+{
+  "id": "cz_sk_barrier",
+  "destroy_time": 3,
+  "explosion_resistance": 5,
+  "no_occlusion": true,
+  "properties": {
+    "powered": "false"
+  },
+  "signal_source": true,
+  "signal_above": "azd71,azd71_white_light"
+}
+```
+
+Unqualified IDs in `signal_above` are resolved against the namespace of the block definition. Fully qualified IDs can be used when the target belongs to another namespace.
+
+### Block-state properties
+
+The current property registry supports:
+
+- `powered`
+- `has_barrier`
+- `crossbuck_count`
+- `dual_light_status`
+- `triple_light_status`
+
+The property name and default value must be valid for the registered Java property. JSON cannot define arbitrary new Java property types. Adding a new property type requires implementing and registering it in `BlockPropertyRegistry`.
+
+## Validation and errors
+
+Definitions are checked during startup. The loader rejects:
+
+- Invalid namespaces or resource IDs.
+- A definition whose `id` does not match its resource path.
+- Duplicate block IDs across built-in and external packs.
+- Unknown JSON fields.
+- Missing or incorrectly typed required fields.
+- Unknown block-state property names or invalid property defaults.
+- Negative destroy time or explosion resistance.
+- A signal source without a `signal_above` target list.
+
+A validation failure prevents successful block-definition loading. Check the startup log for the offending file and field.
+
+## Startup, registry freeze, and reloads
+
+NeoForge registers blocks before it loads a world's ordinary datapacks. A normal datapack therefore cannot introduce a new block registry entry. CRRC discovers its block-definition directories during mod initialization, before the relevant registry events, and registers blocks and block items through NeoForge's registry event system.
+
+The lifecycle is:
+
+1. Mod initialization discovers built-in and external definition files.
+2. Definitions are parsed and validated.
+3. NeoForge registry events register the block and its block item.
+4. The registries become fixed for the session.
+5. The server starts and loads the behaviour repository.
+
+**Block definitions are not reloadable.** A datapack `/reload` does not add, modify, or remove blocks, properties, or registry IDs. Restart the game/server after changing block definitions.
+
+Removing a pack directory while the server is running does not unregister blocks already registered in that session. Existing block entities continue to refer to their registered block and block-entity types.
+
+## Normal pack resources
+
+External pack directories are also offered to the normal server-data and client-resource pack repositories. This lets one pack carry other data resources and visual assets alongside its block definitions.
+
+For example, assets belong under:
+
+- `assets/<namespace>/blockstates/`
+- `assets/<namespace>/models/`
+- `assets/<namespace>/textures/`
+- `assets/<namespace>/lang/`
+
+These resources use the normal resource/data pack lifecycle. They may reload independently, but a resource reload cannot change the block registry or the state properties declared at startup.
 
 ## Current built-in blocks
 
@@ -82,10 +144,9 @@ is a comma-separated list of target block IDs. Unqualified IDs use the definitio
 |---|---|
 | `create_realistic_railroad_crossings:polish_gate` | Polish railway crossing gate |
 | `create_realistic_railroad_crossings:polish_gate_long` | Long Polish railway crossing gate |
-| `create_realistic_railroad_crossings:polish_signal_with_cross` | Polish two-lamp signal |
+| `create_realistic_railroad_crossings:polish_signal_with_cross` | Polish warning signal |
 | `create_realistic_railroad_crossings:azd71` | AŽD71 signal |
 | `create_realistic_railroad_crossings:azd71_white_light` | AŽD71 signal with white light |
-| `create_realistic_railroad_crossings:cz_sk_barrier` | Czech/Slovak barrier |
+| `create_realistic_railroad_crossings:cz_sk_barrier` | Czech/Slovak crossing barrier |
 
-All registered blocks share `BehaviourBlock`, the generic `BehaviourBlockEntity`, and the generic
-animated renderer. Behaviour definitions remain separate startup-loaded data resources.
+All registered blocks use the shared `BehaviourBlock` implementation and generic `BehaviourBlockEntity`. Their behaviour is configured separately from their block registration definitions.
