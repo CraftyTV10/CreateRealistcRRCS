@@ -32,6 +32,20 @@ public final class BuiltinBehaviourRegistry {
                 new ConditionValue.StringValue(BuiltInRegistries.BLOCK.getKey(context.level().getBlockState(context.position().below()).getBlock()).toString()));
         InputRegistry.register("block_above_id", context ->
                 new ConditionValue.StringValue(BuiltInRegistries.BLOCK.getKey(context.level().getBlockState(context.position().above()).getBlock()).toString()));
+        InputRegistry.register("adjacent_barriers_raised", context -> {
+            ResourceLocation barrierId = ResourceLocation.fromNamespaceAndPath(
+                    "create_realistic_railroad_crossings", "cz_sk_barrier");
+            for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.values()) {
+                net.minecraft.core.BlockPos neighbour = context.position().relative(direction);
+                if (!context.level().hasChunkAt(neighbour)) return new ConditionValue.BooleanValue(false);
+                var state = context.level().getBlockState(neighbour);
+                if (BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(barrierId)
+                        && state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) {
+                    return new ConditionValue.BooleanValue(false);
+                }
+            }
+            return new ConditionValue.BooleanValue(true);
+        });
 
         ActionRegistry.register("set_boolean_property", (parameters, context) -> {
             ConditionValue nameValue = parameters.get("property");

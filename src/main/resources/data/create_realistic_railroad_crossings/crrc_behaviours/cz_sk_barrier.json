@@ -3,14 +3,14 @@
   "on_tick": [],
   "state_machines": [
     {
-      "id": "barrier_power",
-      "initial_state": "unpowered",
+      "id": "barrier",
+      "initial_state": "open",
       "states": [
         {
-          "id": "unpowered",
+          "id": "open",
           "transitions": [
             {
-              "target": "powered",
+              "target": "closing",
               "condition": {
                 "TYPE": "GREATER_THAN",
                 "LEFT": {
@@ -36,16 +36,56 @@
                       "VALUE": true
                     }
                   }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_variable",
+                  "PARAMETERS": {
+                    "key": {
+                      "TYPE": "STRING",
+                      "VALUE": "raised"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": false
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "start_animation",
+                  "PARAMETERS": {
+                    "name": {
+                      "TYPE": "STRING",
+                      "VALUE": "close"
+                    }
+                  }
                 }
               ]
             }
           ]
         },
         {
-          "id": "powered",
+          "id": "closing",
           "transitions": [
             {
-              "target": "unpowered",
+              "target": "closed",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 125
+            }
+          ]
+        },
+        {
+          "id": "closed",
+          "transitions": [
+            {
+              "target": "opening",
               "condition": {
                 "TYPE": "EQUALS",
                 "LEFT": {
@@ -60,6 +100,34 @@
               "actions": [
                 {
                   "TYPE": "ACTION",
+                  "ID": "start_animation",
+                  "PARAMETERS": {
+                    "name": {
+                      "TYPE": "STRING",
+                      "VALUE": "open"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "opening",
+          "transitions": [
+            {
+              "target": "open",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 125,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
                   "ID": "set_boolean_property",
                   "PARAMETERS": {
                     "property": {
@@ -69,6 +137,20 @@
                     "value": {
                       "TYPE": "BOOLEAN",
                       "VALUE": false
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_variable",
+                  "PARAMETERS": {
+                    "key": {
+                      "TYPE": "STRING",
+                      "VALUE": "raised"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": true
                     }
                   }
                 }

@@ -2,22 +2,20 @@
 
 ## Crossing gates
 
-The mod provides two gate blocks: `polish_gate` and `polish_gate_long`.
+The mod provides `polish_gate` and `polish_gate_long`. Both use the shared behaviour block entity and a four-state
+machine:
 
-Both use the shared `BehaviourBlockEntity`. Their behaviour is defined in
-`data/create_realistic_railroad_crossings/crrc_behaviours/polish_gate*.json`, not in a country-specific Java block entity.
+- `open` waits for redstone and starts `zamykanie`.
+- `closing` holds for 100 game ticks.
+- `closed` waits for redstone removal and starts `otwarcie`.
+- `opening` holds for 100 game ticks before accepting the next request.
 
-- Unpowered: the state machine is in `open`.
-- Powered: it transitions to `closed` and starts `zamykanie`.
-- When power is removed: it transitions to `open` and starts `otwarcie`.
-
-Both variants share animation names and retain separate FootLib animation resources for their different model geometry.
-There is currently no animation cooldown or pending-request queue in the generic engine.
+This preserves the minimum animation interval while keeping timing and transitions in JSON. Both variants use the same
+animation names but separate FootLib animation resources for their different model geometry.
 
 ## Warning signals
 
-The mod provides `polish_signal_with_cross_1` and `polish_signal_with_cross_2`. Both use the same data-driven
-20-tick red-lamp cycle:
+The two crossbuck variants use the same data-driven 20-tick red-lamp cycle:
 
 | Cycle tick | Left lamp | Right lamp |
 |---|---|---|
@@ -30,8 +28,8 @@ The mod provides `polish_signal_with_cross_1` and `polish_signal_with_cross_2`. 
 | 19 | OFF | DIM |
 | 20 | OFF | OFF |
 
-The signal stops and returns to BOTH_OFF when redstone power is removed. The crossing sound is played at the start of
-each powered cycle. Lamp tint is selected by the generic block-colour handler from the light-status blockstate.
+The signal returns to BOTH_OFF when redstone is removed. The crossing sound plays at the start of each powered cycle.
+Lamp tint is selected by the generic block-colour handler from the light-status blockstate.
 
 ## Rotation
 

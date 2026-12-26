@@ -118,14 +118,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -194,14 +201,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -270,14 +284,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -346,14 +367,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -422,14 +450,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -498,14 +533,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -574,14 +616,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -650,14 +699,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -748,14 +804,21 @@
             {
               "target": "off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -838,14 +901,21 @@
             {
               "target": "white_off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -900,14 +970,21 @@
             {
               "target": "white_off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -962,14 +1039,21 @@
             {
               "target": "white_off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [
@@ -1024,14 +1108,21 @@
             {
               "target": "white_off",
               "condition": {
-                "TYPE": "EQUALS",
-                "LEFT": {
-                  "TYPE": "INPUT",
-                  "ID": "redstone_power"
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
                 },
-                "RIGHT": {
-                  "TYPE": "INTEGER",
-                  "VALUE": 0
+                "B": {
+                  "TYPE": "INPUT",
+                  "ID": "adjacent_barriers_raised"
                 }
               },
               "actions": [

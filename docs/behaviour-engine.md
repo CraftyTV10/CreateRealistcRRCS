@@ -10,7 +10,7 @@ For a block with ID `<namespace>:<path>`, the matching definition is `data/<name
 
 ## Statements and state machines
 
-Statements execute in list order. `IF` contains one condition, a required `THEN` list, and optional `ELSE`. `ACTION` invokes a Java-registered action with typed parameters. Recursive depth and node counts are bounded.
+Statements execute in list order. `IF` contains one condition, a required `THEN` list, and optional `ELSE`. `ACTION` invokes a Java-registered action with typed parameters. Recursive depth and node counts are bounded. Unknown JSON fields and unknown registered input/action IDs are rejected during startup validation.
 
 Each state machine declares an initial state and ordered transitions. The first eligible transition wins, and only one transition is taken per machine per tick. Without `timeout_ticks`, the condition determines eligibility. With `timeout_ticks`, the transition is time-triggered and becomes eligible once that many game ticks have elapsed since entering the current state; its condition is not evaluated. State entry timestamps are persisted as absolute Minecraft game times.
 
@@ -18,7 +18,7 @@ Per-instance timers are started and stopped by registered actions. The built-in 
 
 ## Java extension points
 
-Built-in inputs: `redstone_power`, `game_time`, `block_id`, `is_powered`, `block_below_id`, `block_above_id`, `timer_remaining:<id>`, and `variable:<id>`.
+Built-in inputs: `redstone_power`, `game_time`, `block_id`, `is_powered`, `block_below_id`, `block_above_id`, `adjacent_barriers_raised`, `timer_remaining:<id>`, and `variable:<id>`.
 
 Built-in actions: `set_boolean_property`, `set_enum_property`, `set_light_component`, `set_block_state`, `set_variable`, `start_timer`, `stop_timer`, `start_animation`, and `play_sound`.
 

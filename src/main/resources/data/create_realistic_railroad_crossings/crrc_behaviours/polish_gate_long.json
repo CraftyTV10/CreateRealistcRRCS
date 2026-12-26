@@ -3,14 +3,14 @@
   "on_tick": [],
   "state_machines": [
     {
-      "id": "main",
+      "id": "gate",
       "initial_state": "open",
       "states": [
         {
           "id": "open",
           "transitions": [
             {
-              "target": "closed",
+              "target": "closing",
               "condition": {
                 "TYPE": "GREATER_THAN",
                 "LEFT": {
@@ -52,10 +52,26 @@
           ]
         },
         {
+          "id": "closing",
+          "transitions": [
+            {
+              "target": "closed",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 100
+            }
+          ]
+        },
+        {
           "id": "closed",
           "transitions": [
             {
-              "target": "open",
+              "target": "opening",
               "condition": {
                 "TYPE": "EQUALS",
                 "LEFT": {
@@ -93,6 +109,22 @@
                   }
                 }
               ]
+            }
+          ]
+        },
+        {
+          "id": "opening",
+          "transitions": [
+            {
+              "target": "open",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 100
             }
           ]
         }
