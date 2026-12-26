@@ -1,0 +1,122 @@
+package com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour;
+
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.ConditionValue;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/** Mutable per-instance state; immutable programs remain in BehaviourRepository. */
+public final class BehaviourRuntime {
+    private static final String VARIABLES = "BehaviourVariables";
+    private final Map<String, Object> variables = new HashMap<>();
+    private final Map<String, String> machineStates = new HashMap<>();
+    private final Map<String, Long> timers = new HashMap<>();
+    private ResourceLocation behaviourId;
+    private boolean initialized;
+
+    public BehaviourRuntime(ResourceLocation behaviourId) { this.behaviourId = behaviourId; }
+    public ResourceLocation behaviourId() { return behaviourId; }
+    public void setBehaviourId(ResourceLocation id) { behaviourId = id; }
+    public Map<String, Object> variables() { return variables; }
+
+    public void executeTick(Level level, BlockPos pos, BlockEntity blockEntity) {
+        if (level == null || level.isClientSide || behaviourId == null) return;
+        BehaviourDefinition definition = BehaviourRepository.get(behaviourId);
+        if (definition == null) return;
+        ExecutionContext context = new ExecutionContext(level, pos, blockEntity, variables,
+                id -> InputRegistry.resolve(id, contextHolder.get()));
+        contextHolder.set(context);
+        try {
+            for (Statement statement : definition.onTick()) statement.execute(context, 1);
+            tickMachines(definition, context);
+        } finally {
+            contextHolder.remove();
+        }
+    }
+
+    private final ThreadLocal<ExecutionContext> contextHolder = new ThreadLocal<>();
+
+    public void executeNeighbourChanged(Level level, BlockPos pos, BlockEntity blockEntity) {
+        if (level == null || level.isClientSide || behaviourId == null) return;
+        BehaviourDefinition definition = BehaviourRepository.get(behaviourId);
+        if (definition == null) return;
+        ExecutionContext context = new ExecutionContext(level, pos, blockEntity, variables,
+                id -> InputRegistry.resolve(id, contextHolder.get()));
+        contextHolder.set(context);
+        try {
+            for (Statement statement : definition.onNeighbourChanged()) statement.execute(context, 1);
+        } finally {
+            contextHolder.remove();
+        }
+    }
+
+    private void tickMachines(BehaviourDefinition definition, ExecutionContext context) {
+        for (StateMachineDefinition machine : definition.stateMachines()) {
+            String current = machineStates.computeIfAbsent(machine.id(), ignored -> machine.initialState());
+            StateMachineDefinition.StateDefinition state = machine.states().stream()
+                    .filter(candidate -> candidate.id().equals(current)).findFirst().orElse(null);
+            if (state == null) {
+                throw new BehaviourExecutionException("Unknown runtime state '" + current + "' in " + machine.id());
+            }
+            for (StateMachineDefinition.TransitionDefinition transition : state.transitions()) {
+                if (!transition.condition().evaluate(context::resolveInput)) continue;
+                for (Statement action : transition.actions()) action.execute(context, 1);
+                machineStates.put(machine.id(), transition.target());
+                timers.remove(machine.id());
+                break;
+            }
+        }
+    }
+
+    public void save(CompoundTag tag) {
+        if (behaviourId != null) tag.putString("BehaviourId", behaviourId.toString());
+        CompoundTag states = new CompoundTag();
+        machineStates.forEach(states::putString);
+        tag.put("BehaviourStates", states);
+        CompoundTag timerTag = new CompoundTag();
+        timers.forEach(timerTag::putLong);
+        tag.put("BehaviourTimers", timerTag);
+        CompoundTag variableTag = new CompoundTag();
+        variables.forEach((key, value) -> {
+            if (value instanceof Boolean bool) variableTag.putBoolean(key, bool);
+            else if (value instanceof Integer number) variableTag.putInt(key, number);
+            else if (value instanceof Long number) variableTag.putLong(key, number);
+            else if (value instanceof Double number && Double.isFinite(number)) variableTag.putDouble(key, number);
+            else if (value instanceof String string) variableTag.putString(key, string);
+        });
+        tag.put(VARIABLES, variableTag);
+    }
+
+    public void load(CompoundTag tag) {
+        if (tag.contains("BehaviourId")) behaviourId = ResourceLocation.tryParse(tag.getString("BehaviourId"));
+        machineStates.clear();
+        if (tag.contains("BehaviourStates", CompoundTag.TAG_COMPOUND)) {
+            CompoundTag states = tag.getCompound("BehaviourStates");
+            states.getAllKeys().forEach(key -> machineStates.put(key, states.getString(key)));
+        }
+        timers.clear();
+        if (tag.contains("BehaviourTimers", CompoundTag.TAG_COMPOUND)) {
+            CompoundTag savedTimers = tag.getCompound("BehaviourTimers");
+            savedTimers.getAllKeys().forEach(key -> timers.put(key, savedTimers.getLong(key)));
+        }
+        variables.clear();
+        if (tag.contains(VARIABLES, CompoundTag.TAG_COMPOUND)) {
+            CompoundTag saved = tag.getCompound(VARIABLES);
+            saved.getAllKeys().forEach(key -> {
+                switch (saved.getTagType(key)) {
+                    case CompoundTag.TAG_BYTE -> variables.put(key, saved.getBoolean(key));
+                    case CompoundTag.TAG_INT -> variables.put(key, saved.getInt(key));
+                    case CompoundTag.TAG_LONG -> variables.put(key, saved.getLong(key));
+                    case CompoundTag.TAG_DOUBLE -> variables.put(key, saved.getDouble(key));
+                    case CompoundTag.TAG_STRING -> variables.put(key, saved.getString(key));
+                    default -> { }
+                }
+            });
+        }
+    }
+}
