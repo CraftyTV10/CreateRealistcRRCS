@@ -24,6 +24,10 @@ public final class BuiltinBehaviourRegistry {
                 new ConditionValue.StringValue(BuiltInRegistries.BLOCK.getKey(context.blockState().getBlock()).toString()));
         InputRegistry.register("is_powered", context ->
                 new ConditionValue.BooleanValue(context.level().hasNeighborSignal(context.position())));
+        InputRegistry.register("block_below_id", context ->
+                new ConditionValue.StringValue(BuiltInRegistries.BLOCK.getKey(context.level().getBlockState(context.position().below()).getBlock()).toString()));
+        InputRegistry.register("block_above_id", context ->
+                new ConditionValue.StringValue(BuiltInRegistries.BLOCK.getKey(context.level().getBlockState(context.position().above()).getBlock()).toString()));
 
         ActionRegistry.register("set_boolean_property", (parameters, context) -> {
             ConditionValue nameValue = parameters.get("property");
@@ -38,6 +42,43 @@ public final class BuiltinBehaviourRegistry {
             }
             var next = context.blockState().setValue(booleanProperty, bool.value());
             if (next != context.blockState()) context.level().setBlock(context.position(), next, 3);
+        });
+
+        ActionRegistry.register("set_variable", (parameters, context) -> {
+            ConditionValue keyValue = parameters.get("key");
+            ConditionValue value = parameters.get("value");
+            if (!(keyValue instanceof ConditionValue.StringValue key) || value == null) {
+                throw new BehaviourExecutionException("set_variable requires string 'key' and typed 'value'");
+            }
+            Object stored;
+            if (value instanceof ConditionValue.BooleanValue bool) stored = bool.value();
+            else if (value instanceof ConditionValue.IntegerValue number) stored = number.value();
+            else if (value instanceof ConditionValue.DecimalValue number) stored = number.value();
+            else if (value instanceof ConditionValue.StringValue string) stored = string.value();
+            else if (value instanceof ConditionValue.NullValue) stored = null;
+            else throw new BehaviourExecutionException("Input references cannot be stored as variables");
+            if (stored == null) context.variables().remove(key.value());
+            else context.variables().put(key.value(), stored);
+            context.blockEntity().setChanged();
+        });
+
+        ActionRegistry.register("start_timer", (parameters, context) -> {
+            ConditionValue idValue = parameters.get("id");
+            ConditionValue ticksValue = parameters.get("ticks");
+            if (!(idValue instanceof ConditionValue.StringValue id)
+                    || !(ticksValue instanceof ConditionValue.IntegerValue ticks)) {
+                throw new BehaviourExecutionException("start_timer requires string 'id' and integer 'ticks'");
+            }
+            context.runtime().startTimer(id.value(), ticks.value(), context.level().getGameTime());
+            context.blockEntity().setChanged();
+        });
+        ActionRegistry.register("stop_timer", (parameters, context) -> {
+            ConditionValue idValue = parameters.get("id");
+            if (!(idValue instanceof ConditionValue.StringValue id)) {
+                throw new BehaviourExecutionException("stop_timer requires string 'id'");
+            }
+            context.runtime().stopTimer(id.value());
+            context.blockEntity().setChanged();
         });
 
         ActionRegistry.register("start_animation", (parameters, context) -> {

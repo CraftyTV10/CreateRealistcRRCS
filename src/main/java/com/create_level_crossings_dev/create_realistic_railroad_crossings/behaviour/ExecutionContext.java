@@ -15,16 +15,16 @@ public final class ExecutionContext {
     private final Level level;
     private final BlockPos position;
     private final BlockEntity blockEntity;
-    private final Map<String, Object> variables;
+    private final BehaviourRuntime runtime;
     private final Function<String, ConditionValue> inputResolver;
 
     public ExecutionContext(Level level, BlockPos position, BlockEntity blockEntity,
-                            Map<String, Object> variables,
+                            BehaviourRuntime runtime,
                             Function<String, ConditionValue> inputResolver) {
         this.level = Objects.requireNonNull(level);
         this.position = Objects.requireNonNull(position);
         this.blockEntity = Objects.requireNonNull(blockEntity);
-        this.variables = Objects.requireNonNull(variables);
+        this.runtime = Objects.requireNonNull(runtime);
         this.inputResolver = Objects.requireNonNull(inputResolver);
         if (level.isClientSide) throw new IllegalArgumentException("Behaviour execution is server-only");
     }
@@ -33,6 +33,7 @@ public final class ExecutionContext {
     public BlockPos position() { return position; }
     public BlockEntity blockEntity() { return blockEntity; }
     public BlockState blockState() { return blockEntity.getBlockState(); }
-    public Map<String, Object> variables() { return variables; }
+    public BehaviourRuntime runtime() { return runtime; }
+    public Map<String, Object> variables() { return runtime.variables(); }
     public ConditionValue resolveInput(String id) { return inputResolver.apply(id); }
 }

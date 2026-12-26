@@ -38,19 +38,20 @@ public record StateMachineDefinition(String id, String initialState, List<StateD
         }
     }
 
-    public record TransitionDefinition(String target, Condition condition, List<Statement> actions, Long timeoutTicks) {
+    /** timeout_ticks is an optional elapsed-time trigger, in game ticks; -1 means absent. */
+    public record TransitionDefinition(String target, Condition condition, List<Statement> actions, long timeoutTicks) {
         public static final Codec<TransitionDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.STRING.fieldOf("target").forGetter(TransitionDefinition::target),
                 Condition.CODEC.fieldOf("condition").forGetter(TransitionDefinition::condition),
                 Statement.CODEC.listOf().optionalFieldOf("actions", List.of()).forGetter(TransitionDefinition::actions),
-                Codec.LONG.optionalFieldOf("timeout_ticks").forGetter(TransitionDefinition::timeoutTicks)
+                Codec.LONG.optionalFieldOf("timeout_ticks", -1L).forGetter(TransitionDefinition::timeoutTicks)
         ).apply(instance, TransitionDefinition::new));
         public TransitionDefinition {
             Objects.requireNonNull(target);
             Objects.requireNonNull(condition);
             actions = List.copyOf(actions);
             if (target.isBlank()) throw new IllegalArgumentException("Transition target cannot be blank");
-            if (timeoutTicks != null && timeoutTicks < 0) throw new IllegalArgumentException("Transition timeout cannot be negative");
+            if (timeoutTicks < -1) throw new IllegalArgumentException("Transition timeout cannot be negative");
         }
     }
 }

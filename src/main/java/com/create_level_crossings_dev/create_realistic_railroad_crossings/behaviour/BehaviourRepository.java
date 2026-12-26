@@ -2,23 +2,17 @@ package com.create_level_crossings_dev.create_realistic_railroad_crossings.behav
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.CreateRealisticRailroadCrossings;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.util.GsonHelper;
 
 import java.io.Reader;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Immutable server-lifetime behaviour snapshot. It is intentionally loaded at
- * server start, not installed as a reload listener; /reload cannot mutate it.
- */
+/** Immutable server-lifetime snapshot; intentionally not a datapack reload listener. */
 public final class BehaviourRepository {
     private static volatile Map<ResourceLocation, BehaviourDefinition> definitions = Map.of();
     private BehaviourRepository() {}
@@ -27,14 +21,17 @@ public final class BehaviourRepository {
         Map<ResourceLocation, BehaviourDefinition> loaded = new HashMap<>();
         server.getResourceManager().listResources("crrc_behaviours",
                 location -> location.getPath().endsWith(".json")).forEach((file, resource) -> {
+            String path = file.getPath();
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
                     file.getNamespace(),
-                    file.getPath().substring("crrc_behaviours/".length(), file.getPath().length() - ".json".length())
+                    path.substring("crrc_behaviours/".length(), path.length() - ".json".length())
             );
             try (Reader reader = resource.openAsReader()) {
                 JsonElement json = JsonParser.parseReader(reader);
                 BehaviourDefinition definition = BehaviourDefinition.CODEC.parse(JsonOps.INSTANCE, json)
-                        .getOrThrow(message -> new IllegalArgumentException("Invalid behaviour " + id + ": " + message));
+                        .resultOrPartial(message -> CreateRealisticRailroadCrossings.LOGGER.error(
+                                "Invalid behaviour {}: {}", id, message))
+                        .orElseThrow(() -> new IllegalStateException("Invalid behaviour definition: " + id));
                 if (!definition.id().equals(id)) {
                     throw new IllegalArgumentException("Behaviour ID mismatch: resource " + id + " declares " + definition.id());
                 }

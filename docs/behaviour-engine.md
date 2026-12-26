@@ -6,54 +6,23 @@ The behaviour engine is a server-side interpreter. Datapacks provide declarative
 
 Definitions live at `data/<namespace>/crrc_behaviours/<path>.json`. The server reads them once during server startup and publishes an immutable snapshot. The engine is deliberately not a datapack reload listener: changing definitions requires restarting the server. Definitions are identified by their resource location, and block entities persist only that identifier plus mutable instance state.
 
-A malformed definition, duplicate ID, unknown action, or invalid state-machine target fails loading with the resource location in the error. A definition cannot silently fall back to another behaviour.
+For a block with ID `<namespace>:<path>`, the matching definition is `data/<namespace>/crrc_behaviours/<path>.json` and its top-level `id` must be `<namespace>:<path>`.
 
 ## Statements
 
-Statements execute in list order:
+Statements execute in list order. `IF` contains one condition, a required `THEN` list, and optional `ELSE`. `ACTION` invokes a Java-registered action with typed parameters. Recursive depth and node counts are bounded.
 
-```json
-{
-  "TYPE": "IF",
-  "CONDITION": {
-    "TYPE": "GREATER_THAN",
-    "LEFT": {"TYPE": "INPUT", "ID": "redstone_power"},
-    "RIGHT": {"TYPE": "INTEGER", "VALUE": 0}
-  },
-  "THEN": [
-    {"TYPE": "ACTION", "ID": "set_block_property", "PARAMETERS": {}}
-  ],
-  "ELSE": []
-}
-```
+## State machines and timers
 
-An `ACTION` names a Java-registered action. Parameters are typed `ConditionValue` values. An `IF` contains one condition, a required `THEN` list, and an optional `ELSE` list. Recursive depth and node counts are bounded.
+Each machine declares an initial state and ordered transitions. The first matching transition wins, and only one transition is taken per machine per tick. A transition condition is checked every tick. An optional `timeout_ticks` is an additional elapsed-time trigger measured from entry into the current state; when it expires, the transition is eligible even if its condition is false. State entry timestamps are persisted as absolute Minecraft game times.
 
-## State machines
-
-A behaviour may declare named state machines. Each machine has an initial state and ordered transitions. The first transition whose condition evaluates true is selected; at most one transition is taken per machine per evaluation cycle. Targets are validated before the server starts. Actions attached to a transition execute before the new state is stored.
-
-```json
-{
-  "id": "crossing",
-  "initial_state": "idle",
-  "states": [
-    {
-      "id": "idle",
-      "transitions": [
-        {
-          "target": "warning",
-          "condition": {"TYPE": "EQUALS", "LEFT": {"TYPE": "INPUT", "ID": "redstone_power"}, "RIGHT": {"TYPE": "INTEGER", "VALUE": 15}},
-          "actions": []
-        }
-      ]
-    },
-    {"id": "warning", "transitions": []}
-  ]
-}
-```
+Per-instance timers are started and stopped by registered actions. The built-in input `timer_remaining:<id>` returns remaining game ticks or -1 if the timer does not exist. Timers, machine states, state-entry times, and primitive variables are saved in NBT.
 
 ## Java extension points
+
+Built-in inputs: `redstone_power`, `game_time`, `block_id`, `is_powered`, `block_below_id`, `block_above_id`, `timer_remaining:<id>`, and `variable:<id>`.
+
+Built-in actions: `set_boolean_property`, `set_variable`, `start_timer`, `stop_timer`, `start_animation`, and `play_sound`.
 
 - `InputRegistry.register(id, resolver)` registers a typed runtime input.
 - `ActionRegistry.register(id, handler)` registers a side-effecting operation.
@@ -61,14 +30,14 @@ A behaviour may declare named state machines. Each machine has an initial state 
 - Resolvers receive an `ExecutionContext` containing the server level, position, block entity, block state, and per-instance variables.
 - Input providers return explicit `ConditionValue.NullValue.INSTANCE` for null. Java null is an error.
 
-Registries must be populated during mod initialization, before behaviour definitions are loaded. Datapacks may reference registered identifiers but cannot add executable implementations.
+Registries are populated during mod initialization, before definitions are loaded. Datapacks may reference registered identifiers but cannot add executable implementations.
 
-## Instance state and safety limits
+## Generic block integration
 
-Each block entity stores its behaviour resource location, state-machine states, timers, and supported primitive variables in NBT. Immutable definitions are never copied into block-entity NBT. Runtime execution is server-only.
+All seven existing Polish and Czech/Slovak blocks use one `BehaviourBlockEntity` registration and one FootLib animated renderer. Rotation remains provided by FootLib. Neighbour notifications enter the generic runtime instead of country-specific ticking code.
 
-There are hard limits on condition depth/nodes and statement depth/nodes. The engine does not expose loops, arbitrary scripts, blocking I/O, or unrestricted code execution. Timers use game ticks and are instance-local.
+The former country-specific block entities and renderers are removed. Light-status blockstate properties remain, but the previous per-country light tint renderers are gone; dynamic light tinting still needs a generic rendering contract.
 
-## Current implementation boundary
+## Limits
 
-The condition tree, statement tree, input/action registries, startup repository, state-machine definitions, execution context, and per-instance runtime are implemented as the engine core. Block registration and renderer migration are separate integration work: do not treat legacy country-specific block entities as migrated until their registrations and renderers use the generic entity path.
+Conditions are bounded to 32 levels and 256 nodes. Statements are bounded to 32 levels and 512 nodes. The engine exposes no loops, arbitrary scripts, blocking I/O, or unrestricted code execution. Runtime execution is server-only. Action implementations must validate parameters and avoid partial state mutation when they fail.

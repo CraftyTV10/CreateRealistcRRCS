@@ -15,20 +15,30 @@ public final class BehaviourRuntime {
     private static final String VARIABLES = "BehaviourVariables";
     private final Map<String, Object> variables = new HashMap<>();
     private final Map<String, String> machineStates = new HashMap<>();
+    private final Map<String, Long> machineEnteredAt = new HashMap<>();
     private final Map<String, Long> timers = new HashMap<>();
     private ResourceLocation behaviourId;
-    private boolean initialized;
 
     public BehaviourRuntime(ResourceLocation behaviourId) { this.behaviourId = behaviourId; }
     public ResourceLocation behaviourId() { return behaviourId; }
     public void setBehaviourId(ResourceLocation id) { behaviourId = id; }
     public Map<String, Object> variables() { return variables; }
 
+    public void startTimer(String id, long duration, long gameTime) {
+        if (duration < 0) throw new BehaviourExecutionException("Timer duration cannot be negative");
+        timers.put(id, Math.addExact(gameTime, duration));
+    }
+    public void stopTimer(String id) { timers.remove(id); }
+    public long timerRemaining(String id, long gameTime) {
+        Long end = timers.get(id);
+        return end == null ? -1L : Math.max(0L, end - gameTime);
+    }
+
     public void executeTick(Level level, BlockPos pos, BlockEntity blockEntity) {
         if (level == null || level.isClientSide || behaviourId == null) return;
         BehaviourDefinition definition = BehaviourRepository.get(behaviourId);
         if (definition == null) return;
-        ExecutionContext context = new ExecutionContext(level, pos, blockEntity, variables,
+        ExecutionContext context = new ExecutionContext(level, pos, blockEntity, this,
                 id -> InputRegistry.resolve(id, contextHolder.get()));
         contextHolder.set(context);
         try {
@@ -45,7 +55,7 @@ public final class BehaviourRuntime {
         if (level == null || level.isClientSide || behaviourId == null) return;
         BehaviourDefinition definition = BehaviourRepository.get(behaviourId);
         if (definition == null) return;
-        ExecutionContext context = new ExecutionContext(level, pos, blockEntity, variables,
+        ExecutionContext context = new ExecutionContext(level, pos, blockEntity, this,
                 id -> InputRegistry.resolve(id, contextHolder.get()));
         contextHolder.set(context);
         try {
@@ -56,18 +66,23 @@ public final class BehaviourRuntime {
     }
 
     private void tickMachines(BehaviourDefinition definition, ExecutionContext context) {
+        long now = context.level().getGameTime();
         for (StateMachineDefinition machine : definition.stateMachines()) {
             String current = machineStates.computeIfAbsent(machine.id(), ignored -> machine.initialState());
+            long enteredAt = machineEnteredAt.computeIfAbsent(machine.id(), ignored -> now);
             StateMachineDefinition.StateDefinition state = machine.states().stream()
                     .filter(candidate -> candidate.id().equals(current)).findFirst().orElse(null);
             if (state == null) {
                 throw new BehaviourExecutionException("Unknown runtime state '" + current + "' in " + machine.id());
             }
             for (StateMachineDefinition.TransitionDefinition transition : state.transitions()) {
-                if (!transition.condition().evaluate(context::resolveInput)) continue;
+                boolean timedOut = transition.timeoutTicks() >= 0
+                        && now - enteredAt >= transition.timeoutTicks();
+                if (!timedOut && !transition.condition().evaluate(context::resolveInput)) continue;
+                // The new state is committed only after all transition actions succeed.
                 for (Statement action : transition.actions()) action.execute(context, 1);
                 machineStates.put(machine.id(), transition.target());
-                timers.remove(machine.id());
+                machineEnteredAt.put(machine.id(), now);
                 break;
             }
         }
@@ -78,6 +93,9 @@ public final class BehaviourRuntime {
         CompoundTag states = new CompoundTag();
         machineStates.forEach(states::putString);
         tag.put("BehaviourStates", states);
+        CompoundTag entered = new CompoundTag();
+        machineEnteredAt.forEach(entered::putLong);
+        tag.put("BehaviourStateEnteredAt", entered);
         CompoundTag timerTag = new CompoundTag();
         timers.forEach(timerTag::putLong);
         tag.put("BehaviourTimers", timerTag);
@@ -98,6 +116,11 @@ public final class BehaviourRuntime {
         if (tag.contains("BehaviourStates", CompoundTag.TAG_COMPOUND)) {
             CompoundTag states = tag.getCompound("BehaviourStates");
             states.getAllKeys().forEach(key -> machineStates.put(key, states.getString(key)));
+        }
+        machineEnteredAt.clear();
+        if (tag.contains("BehaviourStateEnteredAt", CompoundTag.TAG_COMPOUND)) {
+            CompoundTag entered = tag.getCompound("BehaviourStateEnteredAt");
+            entered.getAllKeys().forEach(key -> machineEnteredAt.put(key, entered.getLong(key)));
         }
         timers.clear();
         if (tag.contains("BehaviourTimers", CompoundTag.TAG_COMPOUND)) {
