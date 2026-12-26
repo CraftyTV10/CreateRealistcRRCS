@@ -7,6 +7,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.Function;
 
 /**
  * Immutable, recursive Boolean expression tree for datapack-defined behaviours.
@@ -88,43 +90,43 @@ public sealed interface Condition permits
 
     private static <T extends Condition> Codec<T> binaryGateCodec(
             Codec<Condition> child,
-            BinaryFactory<T> factory,
-            ChildGetter<T> aGetter,
-            ChildGetter<T> bGetter
+            BiFunction<Condition, Condition, T> factory,
+            Function<T, Condition> aGetter,
+            Function<T, Condition> bGetter
     ) {
         return RecordCodecBuilder.create(instance -> instance.group(
-                child.fieldOf("A").forGetter(aGetter::get),
-                child.fieldOf("B").forGetter(bGetter::get)
-        ).apply(instance, factory::create));
+                child.fieldOf("A").forGetter(aGetter),
+                child.fieldOf("B").forGetter(bGetter)
+        ).apply(instance, factory));
     }
 
     private static <T extends Condition> Codec<T> unaryGateCodec(
             Codec<Condition> child,
-            UnaryFactory<T> factory,
-            ChildGetter<T> inputGetter
+            Function<Condition, T> factory,
+            Function<T, Condition> inputGetter
     ) {
         return RecordCodecBuilder.create(instance -> instance.group(
-                child.fieldOf("INPUT").forGetter(inputGetter::get)
+                child.fieldOf("INPUT").forGetter(inputGetter)
         ).apply(instance, factory::create));
     }
 
     private static <T extends Condition> Codec<T> binaryValueCodec(
-            BinaryValueFactory<T> factory,
-            ValueGetter<T> leftGetter,
-            ValueGetter<T> rightGetter
+            BiFunction<ConditionValue, ConditionValue, T> factory,
+            Function<T, ConditionValue> leftGetter,
+            Function<T, ConditionValue> rightGetter
     ) {
         return RecordCodecBuilder.create(instance -> instance.group(
-                ConditionValue.CODEC.fieldOf("LEFT").forGetter(leftGetter::get),
-                ConditionValue.CODEC.fieldOf("RIGHT").forGetter(rightGetter::get)
+                ConditionValue.CODEC.fieldOf("LEFT").forGetter(leftGetter),
+                ConditionValue.CODEC.fieldOf("RIGHT").forGetter(rightGetter)
         ).apply(instance, factory::create));
     }
 
     private static <T extends Condition> Codec<T> unaryValueCodec(
-            UnaryValueFactory<T> factory,
-            ValueGetter<T> valueGetter
+            Function<ConditionValue, T> factory,
+            Function<T, ConditionValue> valueGetter
     ) {
         return RecordCodecBuilder.create(instance -> instance.group(
-                ConditionValue.CODEC.fieldOf("VALUE").forGetter(valueGetter::get)
+                ConditionValue.CODEC.fieldOf("VALUE").forGetter(valueGetter)
         ).apply(instance, factory::create));
     }
 
@@ -204,36 +206,6 @@ public sealed interface Condition permits
             return BigDecimal.valueOf(integer.value());
         }
         return BigDecimal.valueOf(((ConditionValue.DecimalValue) value).value());
-    }
-
-    @FunctionalInterface
-    private interface BinaryFactory<T> {
-        T create(Condition a, Condition b);
-    }
-
-    @FunctionalInterface
-    private interface UnaryFactory<T> {
-        T create(Condition input);
-    }
-
-    @FunctionalInterface
-    private interface BinaryValueFactory<T> {
-        T create(ConditionValue left, ConditionValue right);
-    }
-
-    @FunctionalInterface
-    private interface UnaryValueFactory<T> {
-        T create(ConditionValue value);
-    }
-
-    @FunctionalInterface
-    private interface ChildGetter<T> {
-        Condition get(T condition);
-    }
-
-    @FunctionalInterface
-    private interface ValueGetter<T> {
-        ConditionValue get(T condition);
     }
 
     record And(Condition a, Condition b) implements Condition {
