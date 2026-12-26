@@ -32,7 +32,7 @@ Registries are populated during mod initialization, before definitions are loade
 
 ## Generic block integration
 
-All seven existing Polish and Czech/Slovak blocks use one `BehaviourBlockEntity` registration and one FootLib animated renderer. Rotation remains provided by FootLib. Neighbour notifications enter the generic runtime instead of country-specific ticking code.
+All six built-in Polish and Czech/Slovak blocks use one `BehaviourBlockEntity` registration and one FootLib animated renderer. Rotation remains provided by FootLib. Neighbour notifications enter the generic runtime instead of country-specific ticking code.
 
 The former country-specific block entities and renderers are removed. Light tinting is registered through the normal block-colour handler and uses the existing dual/triple light-state properties.
 
