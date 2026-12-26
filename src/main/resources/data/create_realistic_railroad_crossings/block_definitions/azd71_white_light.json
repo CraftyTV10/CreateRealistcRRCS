@@ -1,0 +1,10 @@
+{
+  "id": "azd71_white_light",
+  "destroy_time": 3,
+  "explosion_resistance": 5,
+  "no_occlusion": true,
+  "properties": {
+    "has_barrier": "false",
+    "triple_light_status": "all_off"
+  }
+}

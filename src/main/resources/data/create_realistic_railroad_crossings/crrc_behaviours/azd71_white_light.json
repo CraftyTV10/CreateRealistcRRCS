@@ -1,0 +1,1268 @@
+{
+  "id": "create_realistic_railroad_crossings:azd71_white_light",
+  "on_tick": [
+    {
+      "TYPE": "IF",
+      "CONDITION": {
+        "TYPE": "EQUALS",
+        "LEFT": {
+          "TYPE": "INPUT",
+          "ID": "block_below_id"
+        },
+        "RIGHT": {
+          "TYPE": "STRING",
+          "VALUE": "create_realistic_railroad_crossings:cz_sk_barrier"
+        }
+      },
+      "THEN": [
+        {
+          "TYPE": "ACTION",
+          "ID": "set_boolean_property",
+          "PARAMETERS": {
+            "property": {
+              "TYPE": "STRING",
+              "VALUE": "has_barrier"
+            },
+            "value": {
+              "TYPE": "BOOLEAN",
+              "VALUE": true
+            }
+          }
+        }
+      ],
+      "ELSE": [
+        {
+          "TYPE": "ACTION",
+          "ID": "set_boolean_property",
+          "PARAMETERS": {
+            "property": {
+              "TYPE": "STRING",
+              "VALUE": "has_barrier"
+            },
+            "value": {
+              "TYPE": "BOOLEAN",
+              "VALUE": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "id": "warning_lights",
+      "initial_state": "off",
+      "states": [
+        {
+          "id": "off",
+          "transitions": [
+            {
+              "target": "left_dim",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "play_sound",
+                  "PARAMETERS": {
+                    "sound": {
+                      "TYPE": "STRING",
+                      "VALUE": "create_realistic_railroad_crossings:cz_sk_rail_crossing"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_on",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "ON"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_on",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_end_dim",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 7,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_end_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_off",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_off",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_dim",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_on",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "ON"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_on",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_end_dim",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 7,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_end_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_off",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_off",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_dim",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "play_sound",
+                  "PARAMETERS": {
+                    "sound": {
+                      "TYPE": "STRING",
+                      "VALUE": "create_realistic_railroad_crossings:cz_sk_rail_crossing"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_red"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "white_warning",
+      "initial_state": "white_off",
+      "states": [
+        {
+          "id": "white_off",
+          "transitions": [
+            {
+              "target": "white_dim_start",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "white_dim_start",
+          "transitions": [
+            {
+              "target": "white_off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "white_on",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "ON"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "white_on",
+          "transitions": [
+            {
+              "target": "white_off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "white_dim_end",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 17,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "white_dim_end",
+          "transitions": [
+            {
+              "target": "white_off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "white_dark",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "white_dark",
+          "transitions": [
+            {
+              "target": "white_off",
+              "condition": {
+                "TYPE": "AND",
+                "A": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "redstone_power"
+                  },
+                  "RIGHT": {
+                    "TYPE": "INTEGER",
+                    "VALUE": 0
+                  }
+                },
+                "B": {
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "OFF"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "white_dim_start",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 17,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_light_component",
+                  "PARAMETERS": {
+                    "component": {
+                      "TYPE": "STRING",
+                      "VALUE": "white"
+                    },
+                    "level": {
+                      "TYPE": "STRING",
+                      "VALUE": "DIM"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

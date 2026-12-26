@@ -1,0 +1,134 @@
+{
+  "id": "create_realistic_railroad_crossings:polish_gate",
+  "on_tick": [],
+  "state_machines": [
+    {
+      "id": "gate",
+      "initial_state": "open",
+      "states": [
+        {
+          "id": "open",
+          "transitions": [
+            {
+              "target": "closing",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_boolean_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "powered"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": true
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "start_animation",
+                  "PARAMETERS": {
+                    "name": {
+                      "TYPE": "STRING",
+                      "VALUE": "zamykanie"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "closing",
+          "transitions": [
+            {
+              "target": "closed",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 100
+            }
+          ]
+        },
+        {
+          "id": "closed",
+          "transitions": [
+            {
+              "target": "opening",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_boolean_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "powered"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": false
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "start_animation",
+                  "PARAMETERS": {
+                    "name": {
+                      "TYPE": "STRING",
+                      "VALUE": "otwarcie"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "opening",
+          "transitions": [
+            {
+              "target": "open",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 100
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

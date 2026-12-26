@@ -2,42 +2,44 @@
 
 ## Runtime requirements
 
-The project targets Minecraft 1.21.1 on NeoForge. FootLib provides the rotatable block and animated block-entity base
-classes used by the implemented equipment.
+The project targets Minecraft 1.21.1 on NeoForge and Java 21. FootLib provides rotatable blocks, animated block entities, and the shared animated block-entity renderer.
 
-The mod also declares Create and JEI as dependencies. The current JEI plugin is a registration stub; it does not yet add
-custom categories or displays.
+The mod also declares Create and JEI dependencies. The current JEI plugin is a registration stub.
 
-## Block entities and rendering
+## Startup registration
 
-The Polish gates, Polish warning signals, AŽD71 signals, and Czech/Slovak barrier use block entities and custom
-block-entity renderers.
+Block definitions are discovered by `BlockDefinitionRegistry` during mod initialization, before NeoForge's block registry events. Built-in definitions are read from the mod resources; external definitions are read from:
 
-Their model rendering is not equivalent to a simple vanilla cube model. Item models for these blocks must be checked
-independently from their in-world renderer. In particular, an OBJ-based AŽD71 model needs an item model that references
-a compatible block model/model loader; a generated flat item texture does not reproduce the OBJ geometry.
+`config/create_realistic_railroad_crossings/blockpacks/<pack_name>/data/<namespace>/block_definitions/`
 
-## AŽD71 material tint indices
+The relative JSON path becomes the block registry path. The containing data directory supplies the namespace. The loader validates all definitions before the registry events register their blocks and block items.
 
-The AŽD71 renderer expects these material tint indices:
+The resulting registry entries and block-state property sets are fixed for the server session. The block-definition loader is not a datapack reload listener. A restart is required to apply definition changes.
 
-| Tint index | Material       |
-|------------|----------------|
-| 0          | Left red lamp  |
-| 1          | Right red lamp |
-| 2          | White lamp     |
+External pack directories are also offered to the normal server-data and client-resource pack repositories. This is separate from block registration: assets and ordinary pack resources can reload, but cannot mutate an already registered block.
 
-The active blockstate selects the light level, and the renderer applies the matching tint.
+## Generic block entities and rendering
 
-## Polish signal tint indices
+Every registered block uses the shared `BehaviourBlockEntity` type and generic renderer. Per-instance behaviour IDs, state-machine state, state-entry times, timers, and primitive variables are persisted in NBT.
 
-The Polish warning signal renderer expects tint indices 0 and 1 for the left and right red lamps.
+Block entity type registration occurs after the dynamic block registration event and includes every discovered `BehaviourBlock`. The client renderer and tint handlers also operate on the registered block set rather than generated Java constants.
 
-## Resource naming
+The generic colour handler reads `dual_light_status` and `triple_light_status` block-state properties. Red and white lamp components are mapped to OFF, DIM, or ON tint values.
 
-Sound event registry IDs and sound resource names must match the keys in
-`assets/create_realistic_railroad_crossings/sounds.json`. The corresponding OGG files belong under
-`assets/create_realistic_railroad_crossings/sounds/`.
+## Behaviour data
 
-FootLib animation names are referenced by the block entities and must match the animation names in their animation
-resources exactly.
+A block with ID `<namespace>:<path>` reads its matching behaviour definition from:
+
+`data/<namespace>/crrc_behaviours/<path>.json`
+
+The behaviour repository is loaded when the server starts and publishes an immutable snapshot. The behaviour engine does not apply changes through datapack `/reload`; restart the server to apply behaviour-definition changes.
+
+Inputs and actions are registered by Java. Datapacks can compose conditions, statements, state machines, timers, and registered actions, but cannot provide executable code.
+
+See the [behaviour engine documentation](behaviour-engine.md) for the JSON structure and runtime rules.
+
+## Model and resource expectations
+
+Block packs may provide `assets/<namespace>/blockstates`, `models`, `textures`, and language resources. Item models must be checked independently from in-world rendering. OBJ-based models need an item model that references a compatible block model/model loader; a flat item texture does not reproduce OBJ geometry.
+
+Sound event registry IDs and sound resource names must match `assets/create_realistic_railroad_crossings/sounds.json`. FootLib animation names must match the animation resources exactly.

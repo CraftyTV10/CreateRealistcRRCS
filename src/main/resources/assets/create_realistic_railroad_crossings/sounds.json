@@ -1,26 +1,26 @@
 {
-    "polish_crossing_with_cross": {
-        "sounds": [
-            {
-                "name": "create_realistic_railroad_crossings:polish_rail_crossing",
-                "type": "file",
-                "volume": 1.0,
-                "pitch": 1.0,
-                "attenuation_distance": 32,
-                "preload": true
-            }
-        ]
-    },
-    "cz_sk_rail_crossing": {
-        "sounds": [
-            {
-                "name": "create_realistic_railroad_crossings:cz_sk_rail_crossing",
-                "type": "file",
-                "volume": 1.0,
-                "pitch": 1.0,
-                "attenuation_distance": 32,
-                "preload": true
-            }
-        ]
-    }
+  "cz_sk_rail_crossing": {
+    "sounds": [
+      {
+        "name": "create_realistic_railroad_crossings:cz_sk_rail_crossing",
+        "type": "file",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32,
+        "preload": true
+      }
+    ]
+  },
+  "polish_rail_crossing": {
+    "sounds": [
+      {
+        "name": "create_realistic_railroad_crossings:polish_rail_crossing",
+        "type": "file",
+        "volume": 1,
+        "pitch": 1,
+        "attenuation_distance": 32,
+        "preload": true
+      }
+    ]
+  }
 }

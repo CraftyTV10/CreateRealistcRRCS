@@ -1,30 +1,152 @@
-# Blocks and features
+# Blocks and block-definition packs
 
-The mod currently contains implemented railway-crossing equipment for Poland and the Czech/Slovak region.
+CRRC can register blocks from definitions supplied by the mod itself or by external block packs. Definitions use datapack-style paths and resource namespaces, but they are loaded at mod startup rather than by the world's datapack reload system.
 
-## Polish equipment
+## External pack location
 
-| Registry ID                  | Display name                                    | Description                                                  |
-|------------------------------|-------------------------------------------------|--------------------------------------------------------------|
-| `polish_gate`                | Polish Railway Crossing Gate                    | Animated crossing gate controlled by redstone.               |
-| `polish_gate_long`           | Long Polish Railway Crossing Gate               | Longer animated gate variant with the same control behavior. |
-| `polish_signal_with_cross_1` | Polish Railway Crossing Signal Single Crossbuck | Two-lamp warning signal with one crossbuck.                  |
-| `polish_signal_with_cross_2` | Polish Railway Crossing Signal Dual Crossbucks  | Two-lamp warning signal with two crossbucks.                 |
+Place each external pack in its own directory:
 
-See [Polish railway equipment](polish.md) for operation details.
+`config/create_realistic_railroad_crossings/blockpacks/<pack_name>/`
 
-## Czech/Slovak equipment
+Example:
 
-| Registry ID         | Display name                                    | Description                                                  |
-|---------------------|-------------------------------------------------|--------------------------------------------------------------|
-| `azd71`             | AZD-71 Railway Crossing Signal                  | AŽD71 warning signal with alternating red lamps.             |
-| `azd71_white_light` | AZD-71 Railway Crossing Signal with White Light | AŽD71 variant with an additional white positive signal lamp. |
-| `cz_sk_barrier`     | Czech/Slovak Railway Crossing Barrier           | Animated barrier used with the AŽD71 signal.                 |
+```text
+config/
+└── create_realistic_railroad_crossings/
+    └── blockpacks/
+        └── polish_railways/
+            ├── pack.mcmeta
+            ├── data/
+            │   └── polish_railways/
+            │       └── block_definitions/
+            │           └── railway_signal.json
+            └── assets/
+                └── polish_railways/
+                    ├── blockstates/
+                    ├── models/
+                    ├── textures/
+                    └── lang/
+```
 
-See [Czech/Slovak railway equipment](czech_slovak.md) for the signal and barrier interaction.
+The folder name (`polish_railways` in this example) is an installation label. It does not determine the block namespace. The namespace is the directory immediately below `data/`.
 
-## Other regions
+The example definition registers:
 
-Registry groups for Serbia, Germany, the Netherlands, Belgium, and the Soviet region currently have no blocks registered
-in the implementation documented here. Their presence in the registration structure does not mean that content for those
-regions is available yet.
+`polish_railways:railway_signal`
+
+A pack may contain more than one namespace, and each namespace may contain multiple block definitions. Definition files may be nested below `block_definitions/`; their relative path, without `.json`, becomes the block path.
+
+A pack directory must contain a `data/` directory to be discovered by the current loader. If `pack.mcmeta` is missing, CRRC creates basic metadata for the pack. Supplying your own metadata is recommended when you need a custom description or pack-format settings.
+
+## Block definition format
+
+A definition is a JSON object. The following is a minimal example:
+
+```json
+{
+  "id": "railway_signal",
+  "destroy_time": 3,
+  "explosion_resistance": 5,
+  "no_occlusion": true,
+  "properties": {
+    "powered": "false"
+  }
+}
+```
+
+| Field | Required | Meaning |
+|---|---:|---|
+| `id` | Yes | Block path only. It must match the JSON file's relative path. The namespace comes from the containing `data/<namespace>/` directory. |
+| `destroy_time` | No | Block destroy time. Defaults to `3`. Must be non-negative. |
+| `explosion_resistance` | No | Explosion resistance. Defaults to `5`. Must be non-negative. |
+| `no_occlusion` | No | Whether the block uses `noOcclusion`. Defaults to `true`. |
+| `properties` | Yes | Object mapping registered block-state property names to their default values. Values must be strings. |
+| `signal_source` | No | Enables the generic redstone output adapter. Defaults to `false`. |
+| `signal_above` | When signal source is enabled | Comma-separated block IDs that may receive the block's upward redstone output. |
+
+For example, the following definition configures a barrier as an upward signal source for two signal variants:
+
+```json
+{
+  "id": "cz_sk_barrier",
+  "destroy_time": 3,
+  "explosion_resistance": 5,
+  "no_occlusion": true,
+  "properties": {
+    "powered": "false"
+  },
+  "signal_source": true,
+  "signal_above": "azd71,azd71_white_light"
+}
+```
+
+Unqualified IDs in `signal_above` are resolved against the namespace of the block definition. Fully qualified IDs can be used when the target belongs to another namespace.
+
+### Block-state properties
+
+The current property registry supports:
+
+- `powered`
+- `has_barrier`
+- `crossbuck_count`
+- `dual_light_status`
+- `triple_light_status`
+
+The property name and default value must be valid for the registered Java property. JSON cannot define arbitrary new Java property types. Adding a new property type requires implementing and registering it in `BlockPropertyRegistry`.
+
+## Validation and errors
+
+Definitions are checked during startup. The loader rejects:
+
+- Invalid namespaces or resource IDs.
+- A definition whose `id` does not match its resource path.
+- Duplicate block IDs across built-in and external packs.
+- Unknown JSON fields.
+- Missing or incorrectly typed required fields.
+- Unknown block-state property names or invalid property defaults.
+- Negative destroy time or explosion resistance.
+- A signal source without a `signal_above` target list.
+
+A validation failure prevents successful block-definition loading. Check the startup log for the offending file and field.
+
+## Startup, registry freeze, and reloads
+
+NeoForge registers blocks before it loads a world's ordinary datapacks. A normal datapack therefore cannot introduce a new block registry entry. CRRC discovers its block-definition directories during mod initialization, before the relevant registry events, and registers blocks and block items through NeoForge's registry event system.
+
+The lifecycle is:
+
+1. Mod initialization discovers built-in and external definition files.
+2. Definitions are parsed and validated.
+3. NeoForge registry events register the block and its block item.
+4. The registries become fixed for the session.
+5. The server starts and loads the behaviour repository.
+
+**Block definitions are not reloadable.** A datapack `/reload` does not add, modify, or remove blocks, properties, or registry IDs. Restart the game/server after changing block definitions.
+
+Removing a pack directory while the server is running does not unregister blocks already registered in that session. Existing block entities continue to refer to their registered block and block-entity types.
+
+## Normal pack resources
+
+External pack directories are also offered to the normal server-data and client-resource pack repositories. This lets one pack carry other data resources and visual assets alongside its block definitions.
+
+For example, assets belong under:
+
+- `assets/<namespace>/blockstates/`
+- `assets/<namespace>/models/`
+- `assets/<namespace>/textures/`
+- `assets/<namespace>/lang/`
+
+These resources use the normal resource/data pack lifecycle. They may reload independently, but a resource reload cannot change the block registry or the state properties declared at startup.
+
+## Current built-in blocks
+
+| Registry ID | Equipment |
+|---|---|
+| `create_realistic_railroad_crossings:polish_gate` | Polish railway crossing gate |
+| `create_realistic_railroad_crossings:polish_gate_long` | Long Polish railway crossing gate |
+| `create_realistic_railroad_crossings:polish_signal_with_cross` | Polish warning signal |
+| `create_realistic_railroad_crossings:azd71` | AŽD71 signal |
+| `create_realistic_railroad_crossings:azd71_white_light` | AŽD71 signal with white light |
+| `create_realistic_railroad_crossings:cz_sk_barrier` | Czech/Slovak crossing barrier |
+
+All registered blocks use the shared `BehaviourBlock` implementation and generic `BehaviourBlockEntity`. Their behaviour is configured separately from their block registration definitions.

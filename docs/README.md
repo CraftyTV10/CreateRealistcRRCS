@@ -1,15 +1,21 @@
-# Create: Realistic Railroad Crossings documentation
+# Documentation
 
-This documentation describes the blocks and gameplay behavior currently implemented in the mod.
+This documentation describes the current implementation of Create: Realistic Railroad Crossings.
 
-## Contents
+## Player and pack-author documentation
 
-- [Blocks and features](blocks.md) — available Polish and Czech/Slovak equipment.
-- [Polish railway equipment](polish.md) — gates, warning signals, redstone behavior, and animations.
+- [Blocks and block-definition packs](blocks.md) — installing external packs, directory layout, startup registration, definition format, and built-in blocks.
+- [Polish railway equipment](polish.md) — crossing gates, warning signals, redstone behaviour, and animations.
 - [Czech/Slovak railway equipment](czech_slovak.md) — AŽD71 signals, barriers, warning cycles, and sound.
-- [Technical notes](technical.md) — blockstate behavior, model expectations, and development details.
 
-## Scope
+## Technical documentation
 
-The documentation reflects the implementation in the repository. Planned or unimplemented features are not presented as
-available functionality.
+- [Behaviour engine](behaviour-engine.md) — behaviour JSON, typed conditions, statements, state machines, timers, persistence, and Java extension points.
+- [Technical notes](technical.md) — registry lifecycle, generic block entities, resources, and implementation details.
+- [Developer guide](DEV_README.md) — dependencies and building from source.
+
+## Important lifecycle distinction
+
+Block definitions under `data/<namespace>/block_definitions/` are loaded before block registration and are immutable for the running session. They are not datapack reload data.
+
+Behaviour definitions and ordinary data/assets have their own loading paths. Consult the relevant document before assuming that a resource reload will update a particular part of the mod.
