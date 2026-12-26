@@ -82,7 +82,7 @@ public sealed interface Condition permits
     }
 
     private static Codec<Condition> createCodec(Codec<Condition> self) {
-        return Codec.STRING.partialDispatch(
+        return Codec.STRING.<Condition>partialDispatch(
                 "TYPE",
                 condition -> DataResult.success(condition.type()),
                 type -> switch (type) {

@@ -21,7 +21,7 @@ public sealed interface ConditionValue permits
         ConditionValue.NullValue,
         ConditionValue.InputReference {
 
-    Codec<ConditionValue> CODEC = Codec.STRING.partialDispatch(
+    Codec<ConditionValue> CODEC = Codec.STRING.<ConditionValue>partialDispatch(
             "TYPE",
             value -> DataResult.success(value.type()),
             ConditionValue::codecForType
