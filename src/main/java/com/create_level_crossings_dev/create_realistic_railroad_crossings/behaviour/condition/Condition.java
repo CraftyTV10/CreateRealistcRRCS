@@ -84,7 +84,7 @@ public sealed interface Condition permits
     private static Codec<Condition> createCodec(Codec<Condition> self) {
         return Codec.STRING.partialDispatch(
                 "TYPE",
-                Condition::type,
+                condition -> DataResult.success(condition.type()),
                 type -> switch (type) {
                     case "AND" -> DataResult.success(binaryGateCodec(self, And::new, And::a, And::b));
                     case "OR" -> DataResult.success(binaryGateCodec(self, Or::new, Or::a, Or::b));

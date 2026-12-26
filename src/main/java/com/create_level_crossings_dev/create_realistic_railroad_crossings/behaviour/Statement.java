@@ -15,7 +15,7 @@ public sealed interface Statement permits Statement.If, Statement.Action {
     int MAX_NODES = 512;
 
     Codec<Statement> CODEC = Codec.recursive("crrc_statement", self ->
-            Codec.STRING.partialDispatch("TYPE", Statement::type, type -> switch (type) {
+            Codec.STRING.partialDispatch("TYPE", statement -> DataResult.success(statement.type()), type -> switch (type) {
                 case "IF" -> DataResult.success(RecordCodecBuilder.mapCodec(instance -> instance.group(
                         Condition.CODEC.fieldOf("CONDITION").forGetter(value -> ((If) value).condition()),
                         self.listOf().fieldOf("THEN").forGetter(value -> ((If) value).thenStatements()),

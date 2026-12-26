@@ -23,7 +23,7 @@ public sealed interface ConditionValue permits
 
     Codec<ConditionValue> CODEC = Codec.STRING.partialDispatch(
             "TYPE",
-            ConditionValue::type,
+            value -> DataResult.success(value.type()),
             ConditionValue::codecForType
     );
 
