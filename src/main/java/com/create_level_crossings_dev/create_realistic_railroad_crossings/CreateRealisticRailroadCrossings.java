@@ -19,7 +19,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
@@ -42,29 +41,26 @@ public class CreateRealisticRailroadCrossings {
         CRRCSoundEvents.register();
         CRRCItems.register();
         BuiltinBehaviourRegistry.register();
-        NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> BehaviourRepository.load(event.getServer()));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener(
+                (ServerStartedEvent event) -> BehaviourRepository.load(event.getServer()));
         if (dist.isClient()) {
             modbus.addListener(CreateRealisticRailroadCrossings::registerRenderers);
             modbus.addListener(CreateRealisticRailroadCrossings::registerBlockColors);
         }
-        REGISTRAR.registerCreativeTab(new TabConfig(
-                "create_realistic_railroad_crossings_creative_mode_tab",
+        REGISTRAR.registerCreativeTab(new TabConfig("create_realistic_railroad_crossings_creative_mode_tab",
                 Component.literal(MODNAME), Optional.empty(), true, 96,
                 Optional.empty(), Optional.empty(), Optional.empty()));
     }
 
-    @net.neoforged.bus.api.SubscribeEvent
     public static void registerRenderers(final EntityRenderersEvent.@NotNull RegisterRenderers event) {
         event.registerBlockEntityRenderer(CRRCBlockEntities.BEHAVIOUR.get(), BehaviourBlockEntityRenderer::new);
     }
 
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register((state, level, pos, tintIndex) -> dualLightColor(state, tintIndex),
-                CRRCBlocks.Polish.POLISH_SIGNAL_WITH_CROSS_1.get(),
-                CRRCBlocks.Polish.POLISH_SIGNAL_WITH_CROSS_2.get());
+                CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_1.get(), CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_2.get());
         event.register((state, level, pos, tintIndex) -> tripleLightColor(state, tintIndex),
-                CRRCBlocks.CzSk.AZD71.get(),
-                CRRCBlocks.CzSk.AZD71_WHITE_LIGHT.get());
+                CRRCBlocks.AZD71.get(), CRRCBlocks.AZD71_WHITE_LIGHT.get());
     }
 
     private static int dualLightColor(BlockState state, int tintIndex) {

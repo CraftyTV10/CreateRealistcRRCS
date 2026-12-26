@@ -1,30 +1,41 @@
 # Blocks and features
 
-The mod currently contains implemented railway-crossing equipment for Poland and the Czech/Slovak region.
+All registered blocks are declared in `src/main/block_definitions/*.json`. Gradle validates these files and generates the static `CRRCBlocks` registration class before Java compilation. Each definition controls the registry ID, vanilla block properties, state-property set and defaults, and optional redstone output wiring.
 
-## Polish equipment
+The runtime implementation is shared: `BehaviourBlock` provides FootLib rotation, generic block-entity creation, neighbour notifications, and optional signal output. All blocks use the single `BehaviourBlockEntity` type and the generic renderer. Block-specific runtime logic belongs in the corresponding behaviour JSON, not in a country-specific Java subclass.
 
-| Registry ID                  | Display name                                    | Description                                                  |
-|------------------------------|-------------------------------------------------|--------------------------------------------------------------|
-| `polish_gate`                | Polish Railway Crossing Gate                    | Animated crossing gate controlled by redstone.               |
-| `polish_gate_long`           | Long Polish Railway Crossing Gate               | Longer animated gate variant with the same control behavior. |
-| `polish_signal_with_cross_1` | Polish Railway Crossing Signal Single Crossbuck | Two-lamp warning signal with one crossbuck.                  |
-| `polish_signal_with_cross_2` | Polish Railway Crossing Signal Dual Crossbucks  | Two-lamp warning signal with two crossbucks.                 |
+## Block definition format
 
-See [Polish railway equipment](polish.md) for operation details.
+Example:
 
-## Czech/Slovak equipment
+```json
+{
+  "id": "polish_gate",
+  "destroy_time": 3,
+  "explosion_resistance": 5,
+  "no_occlusion": true,
+  "properties": {
+    "powered": "false"
+  }
+}
+```
 
-| Registry ID         | Display name                                    | Description                                                  |
-|---------------------|-------------------------------------------------|--------------------------------------------------------------|
-| `azd71`             | AZD-71 Railway Crossing Signal                  | AŽD71 warning signal with alternating red lamps.             |
-| `azd71_white_light` | AZD-71 Railway Crossing Signal with White Light | AŽD71 variant with an additional white positive signal lamp. |
-| `cz_sk_barrier`     | Czech/Slovak Railway Crossing Barrier           | Animated barrier used with the AŽD71 signal.                 |
+Supported state properties are currently `powered`, `has_barrier`, `dual_light_status`, and `triple_light_status`. Property defaults are strings matching the property's serialized value. Adding a new Minecraft state-property type requires registering its Java `Property` instance and default parser in `BlockPropertyRegistry`; JSON does not instantiate arbitrary Java property types.
 
-See [Czech/Slovak railway equipment](czech_slovak.md) for the signal and barrier interaction.
+Optional `signal_source` enables a generic redstone output adapter. `signal_above` names the block ID which must be directly above the source for it to emit power.
 
-## Other regions
+Run `./gradlew generateBlockDefinitions` to validate and generate registrations, or simply run a normal Gradle build (generation is wired into `compileJava`). New blocks remain statically registered with NeoForge; the JSON files are build inputs, not datapacks, and cannot register blocks after registry freeze.
 
-Registry groups for Serbia, Germany, the Netherlands, Belgium, and the Soviet region currently have no blocks registered
-in the implementation documented here. Their presence in the registration structure does not mean that content for those
-regions is available yet.
+## Current content
+
+| Registry ID | Equipment |
+|---|---|
+| `polish_gate` | Polish railway crossing gate |
+| `polish_gate_long` | Long Polish railway crossing gate |
+| `polish_signal_with_cross_1` | Polish two-lamp signal, one crossbuck |
+| `polish_signal_with_cross_2` | Polish two-lamp signal, two crossbucks |
+| `azd71` | AŽD71 signal |
+| `azd71_white_light` | AŽD71 signal with white light |
+| `cz_sk_barrier` | Czech/Slovak barrier |
+
+Models, textures, blockstate JSON, animations, rotation definitions, and behaviour definitions remain separate assets/resources. Their names continue to match the generated registry IDs.

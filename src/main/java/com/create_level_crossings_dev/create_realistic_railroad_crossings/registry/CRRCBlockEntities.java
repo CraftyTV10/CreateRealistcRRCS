@@ -9,19 +9,13 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 public final class CRRCBlockEntities {
     public static final FootEasyRegisterSystem REGISTRAR = CRRCUtils.REGISTRAR;
     public static DeferredHolder<BlockEntityType<?>, BlockEntityType<BehaviourBlockEntity>> BEHAVIOUR;
-
     private CRRCBlockEntities() {}
 
     public static void register() {
         BEHAVIOUR = REGISTRAR.blockEntity("behaviour", BehaviourBlockEntity::new)
-                .validBlocks(
-                        CRRCBlocks.Polish.POLISH_SIGNAL_WITH_CROSS_1,
-                        CRRCBlocks.Polish.POLISH_SIGNAL_WITH_CROSS_2,
-                        CRRCBlocks.Polish.POLISH_GATE,
-                        CRRCBlocks.Polish.POLISH_GATE_LONG,
-                        CRRCBlocks.CzSk.AZD71,
-                        CRRCBlocks.CzSk.AZD71_WHITE_LIGHT,
-                        CRRCBlocks.CzSk.CZ_SK_BARRIER
-                ).register();
+                .validBlocks(CRRCBlocks.AZD71, CRRCBlocks.AZD71_WHITE_LIGHT, CRRCBlocks.CZ_SK_BARRIER,
+                        CRRCBlocks.POLISH_GATE, CRRCBlocks.POLISH_GATE_LONG,
+                        CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_1, CRRCBlocks.POLISH_SIGNAL_WITH_CROSS_2)
+                .register();
     }
 }

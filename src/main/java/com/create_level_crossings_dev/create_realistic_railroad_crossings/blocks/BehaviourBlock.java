@@ -1,11 +1,15 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.BehaviourBlockEntity;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.BlockPropertyRegistry;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
 import com.footdablit2310.footlib.api.generic_base.block.FootRotatableBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -14,16 +18,44 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import java.util.List;
+import java.util.Map;
 
-public abstract class BehaviourBlock extends FootRotatableBlock implements EntityBlock {
-    protected BehaviourBlock(Properties properties) { super(properties); }
+public final class BehaviourBlock extends FootRotatableBlock implements EntityBlock {
+    private static final ThreadLocal<List<String>> CONSTRUCTION_PROPERTIES = new ThreadLocal<>();
+    private final Map<String, String> defaults;
+    private final boolean signalSource;
+    private final String signalAbove;
 
-    @Override public @NotNull RenderShape getRenderShape(@NotNull BlockState state) {
-        return RenderShape.ENTITYBLOCK_ANIMATED;
+    private BehaviourBlock(Properties properties, Map<String, String> defaults, boolean signalSource, String signalAbove) {
+        super(properties);
+        this.defaults = Map.copyOf(defaults);
+        this.signalSource = signalSource;
+        this.signalAbove = signalAbove;
+        registerDefaultState(BlockPropertyRegistry.applyDefaults(stateDefinition.any(), this.defaults));
     }
 
+    public static BehaviourBlock create(Properties properties, List<String> propertyIds, Map<String, String> defaults,
+                                        boolean signalSource, String signalAbove) {
+        if (CONSTRUCTION_PROPERTIES.get() != null) throw new IllegalStateException("Nested block construction");
+        CONSTRUCTION_PROPERTIES.set(List.copyOf(propertyIds));
+        try {
+            return new BehaviourBlock(properties, defaults, signalSource, signalAbove);
+        } finally {
+            CONSTRUCTION_PROPERTIES.remove();
+        }
+    }
+
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        List<String> ids = CONSTRUCTION_PROPERTIES.get();
+        if (ids == null) throw new IllegalStateException("BehaviourBlock must be created through BehaviourBlock.create");
+        builder.add(ids.stream().map(BlockPropertyRegistry::get).toArray(Property<?>[]::new));
+    }
+
+    @Override public @NotNull RenderShape getRenderShape(@NotNull BlockState state) { return RenderShape.ENTITYBLOCK_ANIMATED; }
     @Override public @Nullable BlockEntity newBlockEntity(@NotNull BlockPos pos, @NotNull BlockState state) {
         return new BehaviourBlockEntity(pos, state);
     }
@@ -32,8 +64,7 @@ public abstract class BehaviourBlock extends FootRotatableBlock implements Entit
     @Override public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(
             @NotNull Level level, @NotNull BlockState state, @NotNull BlockEntityType<T> type) {
         return type == CRRCBlockEntities.BEHAVIOUR.get()
-                ? (BlockEntityTicker<T>) (BlockEntityTicker<BehaviourBlockEntity>) BehaviourBlockEntity::tick
-                : null;
+                ? (BlockEntityTicker<T>) (BlockEntityTicker<BehaviourBlockEntity>) BehaviourBlockEntity::tick : null;
     }
 
     @Override public void setPlacedBy(@NotNull Level level, @NotNull BlockPos pos, @NotNull BlockState state,
@@ -42,11 +73,18 @@ public abstract class BehaviourBlock extends FootRotatableBlock implements Entit
     }
 
     @Override protected void neighborChanged(@NotNull BlockState state, @NotNull Level level,
-            @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos,
-            boolean movedByPiston) {
+            @NotNull BlockPos pos, @NotNull Block neighborBlock, @NotNull BlockPos neighborPos, boolean movedByPiston) {
         super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BehaviourBlockEntity entity) {
-            entity.onNeighbourChanged();
-        }
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof BehaviourBlockEntity entity) entity.onNeighbourChanged();
+    }
+
+    @Override public boolean isSignalSource(@NotNull BlockState state) { return signalSource || super.isSignalSource(state); }
+    @Override public int getSignal(@NotNull BlockState state, @NotNull BlockGetter level,
+            @NotNull BlockPos pos, @NotNull Direction direction) {
+        if (!signalSource || direction != Direction.DOWN || !state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)
+                || !state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED)) return 0;
+        Block above = level.getBlockState(pos.above()).getBlock();
+        ResourceLocation target = ResourceLocation.tryParse("create_realistic_railroad_crossings:" + signalAbove);
+        return target != null && target.equals(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(above)) ? 15 : 0;
     }
 }

@@ -6,6 +6,75 @@ plugins {
     id 'net.neoforged.gradle.userdev' version '7.1.38'
 }
 
+
+def generatedBlockPackage = 'com/create_level_crossings_dev/create_realistic_railroad_crossings/registry'
+def generatedBlockSource = layout.buildDirectory.file("generated/sources/blockDefinitions/java/${generatedBlockPackage}/CRRCBlocks.java")
+
+tasks.register('generateBlockDefinitions') {
+    inputs.dir('src/main/block_definitions')
+    outputs.file(generatedBlockSource)
+    doLast {
+        def directory = file('src/main/block_definitions')
+        def files = directory.listFiles()?.findAll { it.isFile() && it.name.endsWith('.json') }?.sort { it.name } ?: []
+        if (files.isEmpty()) throw new GradleException('No block definition JSON files found.')
+        def validDefaults = [
+            powered: ['true', 'false'] as Set,
+            has_barrier: ['true', 'false'] as Set,
+            dual_light_status: ['left_light_on', 'left_light_dim', 'right_light_on', 'right_light_dim', 'both_on', 'both_dim', 'both_off'] as Set,
+            triple_light_status: ['left_light_on', 'left_light_dim', 'right_light_on', 'right_light_dim', 'both_on', 'both_dim', 'white_on', 'white_dim', 'left_white_dim', 'right_white_dim', 'left_on_white_dim', 'right_on_white_dim', 'both_white_dim', 'all_off'] as Set
+        ]
+        def definitions = files.collect { definitionFile ->
+            def data = new groovy.json.JsonSlurper().parse(definitionFile)
+            if (!(data.id instanceof String) || !(data.id ==~ /[a-z0-9_]+/)) throw new GradleException("Invalid block id in ${definitionFile.name}")
+            if (!(data.properties instanceof Map)) throw new GradleException("Missing properties object in ${definitionFile.name}")
+            data.properties.each { propertyId, defaultValue ->
+                if (!validDefaults.containsKey(propertyId)) throw new GradleException("Unknown state property ${propertyId} in ${definitionFile.name}")
+                if (!(defaultValue instanceof String) || !validDefaults[propertyId].contains(defaultValue)) throw new GradleException("Invalid default for ${propertyId} in ${definitionFile.name}: ${defaultValue}")
+            }
+            if (data.signal_source == true && !(data.signal_above instanceof String)) throw new GradleException("signal_source requires signal_above in ${definitionFile.name}")
+            data
+        }
+        def ids = definitions.collect { it.id }
+        if (ids.toSet().size() != ids.size()) throw new GradleException('Duplicate block registry IDs in block definitions.')
+        def lines = []
+        lines << 'package com.create_level_crossings_dev.create_realistic_railroad_crossings.registry;'
+        lines << ''
+        lines << 'import com.create_level_crossings_dev.create_realistic_railroad_crossings.CRRCUtils;'
+        lines << 'import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.BehaviourBlock;'
+        lines << 'import com.footdablit2310.footlib.api.easy_register.FootEasyRegisterSystem;'
+        lines << 'import net.minecraft.world.level.block.Block;'
+        lines << 'import net.minecraft.world.level.block.state.BlockBehaviour;'
+        lines << 'import net.neoforged.neoforge.registries.DeferredHolder;'
+        lines << 'import java.util.List;'
+        lines << 'import java.util.Map;'
+        lines << ''
+        lines << 'public final class CRRCBlocks {'
+        lines << '    private static final FootEasyRegisterSystem REGISTRAR = CRRCUtils.REGISTRAR;'
+        definitions.each { d -> lines << "    public static DeferredHolder<Block, Block> ${d.id.toUpperCase(java.util.Locale.ROOT)};" }
+        lines << '    private CRRCBlocks() {}'
+        lines << '    public static void register() {'
+        definitions.each { d ->
+            def propIds = d.properties.keySet().sort()
+            def props = propIds.isEmpty() ? 'List.of()' : 'List.of(' + propIds.collect { groovy.json.JsonOutput.toJson(it) }.join(', ') + ')'
+            def defaults = d.properties.isEmpty() ? 'Map.of()' : 'Map.ofEntries(' + d.properties.collect { k,v -> "Map.entry(${groovy.json.JsonOutput.toJson(k)}, ${groovy.json.JsonOutput.toJson(v)})" }.join(', ') + ')'
+            def signal = d.signal_source == true
+            def above = signal ? groovy.json.JsonOutput.toJson(d.signal_above) : '""'
+            def builder = "BlockBehaviour.Properties.of().destroyTime(${d.destroy_time ?: 3}F).explosionResistance(${d.explosion_resistance ?: 5}F)"
+            if (d.no_occlusion != false) builder += '.noOcclusion()'
+            lines << "        ${d.id.toUpperCase(java.util.Locale.ROOT)} = REGISTRAR.block(${groovy.json.JsonOutput.toJson(d.id)}, () -> BehaviourBlock.create(${builder}, ${props}, ${defaults}, ${signal}, ${above})).simpleItem().creativeTab(CRRCUtils.CREATIVE_MODE_TAB_NAME).register();"
+        }
+        lines << '    }'
+        lines << '}'
+        def output = generatedBlockSource.get().asFile
+        output.parentFile.mkdirs()
+        output.text = lines.join(System.lineSeparator()) + System.lineSeparator()
+    }
+}
+
+sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/sources/blockDefinitions/java'))
+tasks.named('compileJava').configure { dependsOn tasks.named('generateBlockDefinitions') }
+
+
 tasks.named('wrapper', Wrapper).configure {
     distributionType = Wrapper.DistributionType.BIN
 }
