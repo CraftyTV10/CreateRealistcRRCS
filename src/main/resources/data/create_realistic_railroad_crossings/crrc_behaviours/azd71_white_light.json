@@ -732,6 +732,16 @@
                       "VALUE": "OFF"
                     }
                   }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "play_sound",
+                  "PARAMETERS": {
+                    "sound": {
+                      "TYPE": "STRING",
+                      "VALUE": "create_realistic_railroad_crossings:cz_sk_rail_crossing"
+                    }
+                  }
                 }
               ]
             },

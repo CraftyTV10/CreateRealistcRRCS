@@ -545,6 +545,16 @@
                       "VALUE": "left_light_dim"
                     }
                   }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "play_sound",
+                  "PARAMETERS": {
+                    "sound": {
+                      "TYPE": "STRING",
+                      "VALUE": "create_realistic_railroad_crossings:polish_rail_crossing"
+                    }
+                  }
                 }
               ]
             },

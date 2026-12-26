@@ -1,6 +1,5 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour;
 
-import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.ConditionValue;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -18,17 +17,20 @@ public final class BehaviourRuntime {
     private final Map<String, Long> machineEnteredAt = new HashMap<>();
     private final Map<String, Long> timers = new HashMap<>();
     private ResourceLocation behaviourId;
+    private boolean dirty;
 
     public BehaviourRuntime(ResourceLocation behaviourId) { this.behaviourId = behaviourId; }
     public ResourceLocation behaviourId() { return behaviourId; }
-    public void setBehaviourId(ResourceLocation id) { behaviourId = id; }
+    public void setBehaviourId(ResourceLocation id) { behaviourId = id; dirty = true; }
     public Map<String, Object> variables() { return variables; }
+    public boolean consumeDirty() { boolean changed = dirty; dirty = false; return changed; }
 
     public void startTimer(String id, long duration, long gameTime) {
         if (duration < 0) throw new BehaviourExecutionException("Timer duration cannot be negative");
         timers.put(id, Math.addExact(gameTime, duration));
+        dirty = true;
     }
-    public void stopTimer(String id) { timers.remove(id); }
+    public void stopTimer(String id) { if (timers.remove(id) != null) dirty = true; }
     public long timerRemaining(String id, long gameTime) {
         Long end = timers.get(id);
         return end == null ? -1L : Math.max(0L, end - gameTime);
@@ -76,13 +78,16 @@ public final class BehaviourRuntime {
                 throw new BehaviourExecutionException("Unknown runtime state '" + current + "' in " + machine.id());
             }
             for (StateMachineDefinition.TransitionDefinition transition : state.transitions()) {
-                boolean timedOut = transition.timeoutTicks() >= 0
-                        && now - enteredAt >= transition.timeoutTicks();
-                if (!timedOut && !transition.condition().evaluate(context::resolveInput)) continue;
-                // The new state is committed only after all transition actions succeed.
+                // A configured timeout is a time-triggered transition. Without one,
+                // the condition controls eligibility.
+                boolean eligible = transition.timeoutTicks() >= 0
+                        ? now - enteredAt >= transition.timeoutTicks()
+                        : transition.condition().evaluate(context::resolveInput);
+                if (!eligible) continue;
                 for (Statement action : transition.actions()) action.execute(context, 1);
                 machineStates.put(machine.id(), transition.target());
                 machineEnteredAt.put(machine.id(), now);
+                dirty = true;
                 break;
             }
         }
@@ -141,5 +146,6 @@ public final class BehaviourRuntime {
                 }
             });
         }
+        dirty = false;
     }
 }

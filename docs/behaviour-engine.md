@@ -12,7 +12,7 @@ For a block with ID `<namespace>:<path>`, the matching definition is `data/<name
 
 Statements execute in list order. `IF` contains one condition, a required `THEN` list, and optional `ELSE`. `ACTION` invokes a Java-registered action with typed parameters. Recursive depth and node counts are bounded.
 
-Each state machine declares an initial state and ordered transitions. The first matching transition wins, and only one transition is taken per machine per tick. A transition condition is checked every tick. Optional `timeout_ticks` is an additional elapsed-time trigger measured from entry into the current state; when it expires, the transition is eligible even if its condition is false. State entry timestamps are persisted as absolute Minecraft game times.
+Each state machine declares an initial state and ordered transitions. The first eligible transition wins, and only one transition is taken per machine per tick. Without `timeout_ticks`, the condition determines eligibility. With `timeout_ticks`, the transition is time-triggered and becomes eligible once that many game ticks have elapsed since entering the current state; its condition is not evaluated. State entry timestamps are persisted as absolute Minecraft game times.
 
 Per-instance timers are started and stopped by registered actions. The built-in input `timer_remaining:<id>` returns remaining game ticks or -1 if the timer does not exist. Timers, machine states, state-entry times, and primitive variables are saved in NBT.
 
