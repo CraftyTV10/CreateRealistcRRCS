@@ -5,6 +5,7 @@
   "no_occlusion": true,
   "properties": {
     "crossbuck_count": "1",
-    "dual_light_status": "both_off"
+    "dual_light_status": "both_off",
+    "powered": "false"
   }
 }
