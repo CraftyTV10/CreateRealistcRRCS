@@ -1,0 +1,102 @@
+{
+  "id": "create_realistic_railroad_crossings:polish_gate",
+  "on_tick": [],
+  "state_machines": [
+    {
+      "id": "main",
+      "initial_state": "open",
+      "states": [
+        {
+          "id": "open",
+          "transitions": [
+            {
+              "target": "closed",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_boolean_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "powered"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": true
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "start_animation",
+                  "PARAMETERS": {
+                    "name": {
+                      "TYPE": "STRING",
+                      "VALUE": "zamykanie"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "closed",
+          "transitions": [
+            {
+              "target": "open",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_boolean_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "powered"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": false
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "start_animation",
+                  "PARAMETERS": {
+                    "name": {
+                      "TYPE": "STRING",
+                      "VALUE": "otwarcie"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

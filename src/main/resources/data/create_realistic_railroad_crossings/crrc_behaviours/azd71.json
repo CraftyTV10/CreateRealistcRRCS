@@ -1,0 +1,633 @@
+{
+  "id": "create_realistic_railroad_crossings:azd71",
+  "on_tick": [
+    {
+      "TYPE": "IF",
+      "CONDITION": {
+        "TYPE": "EQUALS",
+        "LEFT": {
+          "TYPE": "INPUT",
+          "ID": "block_below_id"
+        },
+        "RIGHT": {
+          "TYPE": "STRING",
+          "VALUE": "create_realistic_railroad_crossings:cz_sk_barrier"
+        }
+      },
+      "THEN": [
+        {
+          "TYPE": "ACTION",
+          "ID": "set_boolean_property",
+          "PARAMETERS": {
+            "property": {
+              "TYPE": "STRING",
+              "VALUE": "has_barrier"
+            },
+            "value": {
+              "TYPE": "BOOLEAN",
+              "VALUE": true
+            }
+          }
+        }
+      ],
+      "ELSE": [
+        {
+          "TYPE": "ACTION",
+          "ID": "set_boolean_property",
+          "PARAMETERS": {
+            "property": {
+              "TYPE": "STRING",
+              "VALUE": "has_barrier"
+            },
+            "value": {
+              "TYPE": "BOOLEAN",
+              "VALUE": false
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "id": "warning_lights",
+      "initial_state": "off",
+      "states": [
+        {
+          "id": "off",
+          "transitions": [
+            {
+              "target": "left_dim",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_light_dim"
+                    }
+                  }
+                },
+                {
+                  "TYPE": "ACTION",
+                  "ID": "play_sound",
+                  "PARAMETERS": {
+                    "sound": {
+                      "TYPE": "STRING",
+                      "VALUE": "create_realistic_railroad_crossings:cz_sk_rail_crossing"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_on",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_light_on"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_on",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_end_dim",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 7,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_light_dim"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_end_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_off",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "left_off",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_dim",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_light_dim"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_on",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_light_on"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_on",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_end_dim",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 7,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "right_light_dim"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_end_dim",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "right_off",
+              "condition": {
+                "TYPE": "IS_NOT_NULL",
+                "VALUE": {
+                  "TYPE": "INPUT",
+                  "ID": "block_id"
+                }
+              },
+              "timeout_ticks": 1,
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "right_off",
+          "transitions": [
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "left_dim",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "left_light_dim"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "target": "off",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_enum_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "triple_light_status"
+                    },
+                    "value": {
+                      "TYPE": "STRING",
+                      "VALUE": "all_off"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

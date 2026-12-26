@@ -25,6 +25,7 @@ public final class BehaviourBlockEntity extends FootAnimatedBlockEntity {
         if (level != null && !level.isClientSide) {
             try {
                 entity.runtime.executeTick(level, pos, entity);
+                entity.setChanged();
             } catch (RuntimeException exception) {
                 CreateRealisticRailroadCrossings.LOGGER.error(
                         "Behaviour execution failed at {} for {}: {}",
@@ -38,6 +39,7 @@ public final class BehaviourBlockEntity extends FootAnimatedBlockEntity {
         if (level == null || level.isClientSide) return;
         try {
             runtime.executeNeighbourChanged(level, worldPosition, this);
+            setChanged();
         } catch (RuntimeException exception) {
             CreateRealisticRailroadCrossings.LOGGER.error(
                     "Neighbour behaviour failed at {} for {}: {}",

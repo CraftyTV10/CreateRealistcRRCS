@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 
 public final class BuiltinBehaviourRegistry {
     private static boolean registered;
@@ -36,12 +37,24 @@ public final class BuiltinBehaviourRegistry {
                     || !(value instanceof ConditionValue.BooleanValue bool)) {
                 throw new BehaviourExecutionException("set_boolean_property requires string 'property' and boolean 'value'");
             }
-            var property = context.blockState().getBlock().getStateDefinition().getProperty(name.value());
+            Property<?> property = context.blockState().getBlock().getStateDefinition().getProperty(name.value());
             if (!(property instanceof BooleanProperty booleanProperty)) {
                 throw new BehaviourExecutionException("Unknown boolean block property: " + name.value());
             }
             var next = context.blockState().setValue(booleanProperty, bool.value());
             if (next != context.blockState()) context.level().setBlock(context.position(), next, 3);
+        });
+
+        ActionRegistry.register("set_enum_property", (parameters, context) -> {
+            ConditionValue nameValue = parameters.get("property");
+            ConditionValue value = parameters.get("value");
+            if (!(nameValue instanceof ConditionValue.StringValue name)
+                    || !(value instanceof ConditionValue.StringValue serialized)) {
+                throw new BehaviourExecutionException("set_enum_property requires string 'property' and string 'value'");
+            }
+            Property<?> property = context.blockState().getBlock().getStateDefinition().getProperty(name.value());
+            if (property == null) throw new BehaviourExecutionException("Unknown block property: " + name.value());
+            setEnumProperty(context, property, serialized.value());
         });
 
         ActionRegistry.register("set_variable", (parameters, context) -> {
@@ -104,5 +117,13 @@ public final class BuiltinBehaviourRegistry {
             var event = BuiltInRegistries.SOUND_EVENT.get(location);
             context.level().playSound(null, context.position(), event, SoundSource.BLOCKS, 1.0F, 1.0F);
         });
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void setEnumProperty(ExecutionContext context, Property property, String value) {
+        Comparable parsed = (Comparable) property.getValue(value).orElseThrow(
+                () -> new BehaviourExecutionException("Invalid value '" + value + "' for property " + property.getName()));
+        var next = context.blockState().setValue(property, parsed);
+        if (next != context.blockState()) context.level().setBlock(context.position(), next, 3);
     }
 }

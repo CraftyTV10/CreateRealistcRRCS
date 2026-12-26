@@ -1,0 +1,82 @@
+{
+  "id": "create_realistic_railroad_crossings:cz_sk_barrier",
+  "on_tick": [],
+  "state_machines": [
+    {
+      "id": "barrier_power",
+      "initial_state": "unpowered",
+      "states": [
+        {
+          "id": "unpowered",
+          "transitions": [
+            {
+              "target": "powered",
+              "condition": {
+                "TYPE": "GREATER_THAN",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_boolean_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "powered"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": true
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "powered",
+          "transitions": [
+            {
+              "target": "unpowered",
+              "condition": {
+                "TYPE": "EQUALS",
+                "LEFT": {
+                  "TYPE": "INPUT",
+                  "ID": "redstone_power"
+                },
+                "RIGHT": {
+                  "TYPE": "INTEGER",
+                  "VALUE": 0
+                }
+              },
+              "actions": [
+                {
+                  "TYPE": "ACTION",
+                  "ID": "set_boolean_property",
+                  "PARAMETERS": {
+                    "property": {
+                      "TYPE": "STRING",
+                      "VALUE": "powered"
+                    },
+                    "value": {
+                      "TYPE": "BOOLEAN",
+                      "VALUE": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
