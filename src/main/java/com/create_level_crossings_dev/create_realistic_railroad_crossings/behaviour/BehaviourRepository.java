@@ -10,6 +10,7 @@ import net.minecraft.server.MinecraftServer;
 import java.io.Reader;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Immutable server-lifetime snapshot; intentionally not a datapack reload listener. */
