@@ -42,7 +42,7 @@ public class CreateRealisticRailroadCrossings {
         modbus.addListener(BlockDefinitionRegistry::registerBlocks);
         modbus.addListener(BlockDefinitionRegistry::registerItems);
         modbus.addListener(CRRCBlockEntities::register);
-        modbus.addListener(event -> BlockDefinitionRegistry.addPackFinders(event));
+        modbus.addListener(event -> BlockDefinitionRegistry.registerPackFinders(event));
         NeoForge.EVENT_BUS.addListener(BlockDefinitionRegistry::addCreativeTabEntries);
         CRRCSoundEvents.register();
         CRRCItems.register();
