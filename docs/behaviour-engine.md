@@ -8,13 +8,11 @@ Definitions live at `data/<namespace>/crrc_behaviours/<path>.json`. The server r
 
 For a block with ID `<namespace>:<path>`, the matching definition is `data/<namespace>/crrc_behaviours/<path>.json` and its top-level `id` must be `<namespace>:<path>`.
 
-## Statements
+## Statements and state machines
 
 Statements execute in list order. `IF` contains one condition, a required `THEN` list, and optional `ELSE`. `ACTION` invokes a Java-registered action with typed parameters. Recursive depth and node counts are bounded.
 
-## State machines and timers
-
-Each machine declares an initial state and ordered transitions. The first matching transition wins, and only one transition is taken per machine per tick. A transition condition is checked every tick. An optional `timeout_ticks` is an additional elapsed-time trigger measured from entry into the current state; when it expires, the transition is eligible even if its condition is false. State entry timestamps are persisted as absolute Minecraft game times.
+Each state machine declares an initial state and ordered transitions. The first matching transition wins, and only one transition is taken per machine per tick. A transition condition is checked every tick. Optional `timeout_ticks` is an additional elapsed-time trigger measured from entry into the current state; when it expires, the transition is eligible even if its condition is false. State entry timestamps are persisted as absolute Minecraft game times.
 
 Per-instance timers are started and stopped by registered actions. The built-in input `timer_remaining:<id>` returns remaining game ticks or -1 if the timer does not exist. Timers, machine states, state-entry times, and primitive variables are saved in NBT.
 
@@ -22,7 +20,7 @@ Per-instance timers are started and stopped by registered actions. The built-in 
 
 Built-in inputs: `redstone_power`, `game_time`, `block_id`, `is_powered`, `block_below_id`, `block_above_id`, `timer_remaining:<id>`, and `variable:<id>`.
 
-Built-in actions: `set_boolean_property`, `set_variable`, `start_timer`, `stop_timer`, `start_animation`, and `play_sound`.
+Built-in actions: `set_boolean_property`, `set_enum_property`, `set_block_state`, `set_variable`, `start_timer`, `stop_timer`, `start_animation`, and `play_sound`.
 
 - `InputRegistry.register(id, resolver)` registers a typed runtime input.
 - `ActionRegistry.register(id, handler)` registers a side-effecting operation.

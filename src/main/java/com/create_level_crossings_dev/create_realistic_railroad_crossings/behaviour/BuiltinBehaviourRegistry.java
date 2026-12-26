@@ -57,6 +57,18 @@ public final class BuiltinBehaviourRegistry {
             setEnumProperty(context, property, serialized.value());
         });
 
+        ActionRegistry.register("set_block_state", (parameters, context) -> {
+            ConditionValue blockValue = parameters.get("block");
+            if (!(blockValue instanceof ConditionValue.StringValue id)) {
+                throw new BehaviourExecutionException("set_block_state requires string 'block'");
+            }
+            ResourceLocation location = ResourceLocation.tryParse(id.value());
+            if (location == null) throw new BehaviourExecutionException("Invalid block ID: " + id.value());
+            var block = BuiltInRegistries.BLOCK.getOptional(location)
+                    .orElseThrow(() -> new BehaviourExecutionException("Unknown block: " + id.value()));
+            context.level().setBlock(context.position(), block.defaultBlockState(), 3);
+        });
+
         ActionRegistry.register("set_variable", (parameters, context) -> {
             ConditionValue keyValue = parameters.get("key");
             ConditionValue value = parameters.get("value");
