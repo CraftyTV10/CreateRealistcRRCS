@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Property;
+import java.util.Map;
 
 public final class BuiltinBehaviourRegistry {
     private static boolean registered;
@@ -47,7 +48,7 @@ public final class BuiltinBehaviourRegistry {
             return new ConditionValue.BooleanValue(true);
         });
 
-        ActionRegistry.register("set_boolean_property", (parameters, context) -> {
+        ActionRegistry.register("set_boolean_property", Map.of("property", ConditionValue.StringValue.class, "value", ConditionValue.BooleanValue.class), (parameters, context) -> {
             ConditionValue nameValue = parameters.get("property");
             ConditionValue value = parameters.get("value");
             if (!(nameValue instanceof ConditionValue.StringValue name)
@@ -65,7 +66,7 @@ public final class BuiltinBehaviourRegistry {
             }
         });
 
-        ActionRegistry.register("set_enum_property", (parameters, context) -> {
+        ActionRegistry.register("set_enum_property", Map.of("property", ConditionValue.StringValue.class, "value", ConditionValue.StringValue.class), (parameters, context) -> {
             ConditionValue nameValue = parameters.get("property");
             ConditionValue value = parameters.get("value");
             if (!(nameValue instanceof ConditionValue.StringValue name)
@@ -77,7 +78,7 @@ public final class BuiltinBehaviourRegistry {
             setEnumProperty(context, property, serialized.value());
         });
 
-        ActionRegistry.register("set_light_component", (parameters, context) -> {
+        ActionRegistry.register("set_light_component", Map.of("component", ConditionValue.StringValue.class, "level", ConditionValue.StringValue.class), (parameters, context) -> {
             ConditionValue componentValue = parameters.get("component");
             ConditionValue levelValue = parameters.get("level");
             if (!(componentValue instanceof ConditionValue.StringValue component)
@@ -114,7 +115,7 @@ public final class BuiltinBehaviourRegistry {
             context.blockEntity().setChanged();
         });
 
-        ActionRegistry.register("set_block_state", (parameters, context) -> {
+        ActionRegistry.register("set_block_state", Map.of("block", ConditionValue.StringValue.class), (parameters, context) -> {
             ConditionValue blockValue = parameters.get("block");
             if (!(blockValue instanceof ConditionValue.StringValue id)) {
                 throw new BehaviourExecutionException("set_block_state requires string 'block'");
@@ -126,7 +127,7 @@ public final class BuiltinBehaviourRegistry {
             context.level().setBlock(context.position(), block.defaultBlockState(), 3);
         });
 
-        ActionRegistry.register("set_variable", (parameters, context) -> {
+        ActionRegistry.register("set_variable", Map.of("key", ConditionValue.StringValue.class, "value", ConditionValue.class), (parameters, context) -> {
             ConditionValue keyValue = parameters.get("key");
             ConditionValue value = parameters.get("value");
             if (!(keyValue instanceof ConditionValue.StringValue key) || value == null) {
@@ -144,7 +145,7 @@ public final class BuiltinBehaviourRegistry {
             context.blockEntity().setChanged();
         });
 
-        ActionRegistry.register("start_timer", (parameters, context) -> {
+        ActionRegistry.register("start_timer", Map.of("id", ConditionValue.StringValue.class, "ticks", ConditionValue.IntegerValue.class), (parameters, context) -> {
             ConditionValue idValue = parameters.get("id");
             ConditionValue ticksValue = parameters.get("ticks");
             if (!(idValue instanceof ConditionValue.StringValue id)
@@ -154,7 +155,7 @@ public final class BuiltinBehaviourRegistry {
             context.runtime().startTimer(id.value(), ticks.value(), context.level().getGameTime());
             context.blockEntity().setChanged();
         });
-        ActionRegistry.register("stop_timer", (parameters, context) -> {
+        ActionRegistry.register("stop_timer", Map.of("id", ConditionValue.StringValue.class), (parameters, context) -> {
             ConditionValue idValue = parameters.get("id");
             if (!(idValue instanceof ConditionValue.StringValue id)) {
                 throw new BehaviourExecutionException("stop_timer requires string 'id'");
@@ -163,7 +164,7 @@ public final class BuiltinBehaviourRegistry {
             context.blockEntity().setChanged();
         });
 
-        ActionRegistry.register("start_animation", (parameters, context) -> {
+        ActionRegistry.register("start_animation", Map.of("name", ConditionValue.StringValue.class), (parameters, context) -> {
             ConditionValue animation = parameters.get("name");
             if (!(animation instanceof ConditionValue.StringValue name)
                     || !(context.blockEntity() instanceof FootAnimatedBlockEntity animated)) {
@@ -174,7 +175,7 @@ public final class BuiltinBehaviourRegistry {
             }
         });
 
-        ActionRegistry.register("play_sound", (parameters, context) -> {
+        ActionRegistry.register("play_sound", Map.of("sound", ConditionValue.StringValue.class), (parameters, context) -> {
             ConditionValue sound = parameters.get("sound");
             if (!(sound instanceof ConditionValue.StringValue id)) {
                 throw new BehaviourExecutionException("play_sound requires string 'sound'");

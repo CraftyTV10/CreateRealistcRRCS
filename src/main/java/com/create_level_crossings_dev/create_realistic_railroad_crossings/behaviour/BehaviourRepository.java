@@ -84,6 +84,7 @@ public final class BehaviourRepository {
             if (!ActionRegistry.contains(action.id())) {
                 throw new IllegalArgumentException("Behaviour " + id + " references unregistered action '" + action.id() + "'");
             }
+            ActionRegistry.validateParameters(action.id(), action.parameters());
             action.parameters().values().forEach(value -> {
                 if (value instanceof com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.ConditionValue.InputReference input) {
                     validateInput(input.id(), id);
