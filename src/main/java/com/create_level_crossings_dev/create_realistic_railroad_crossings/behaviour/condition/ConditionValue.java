@@ -1,6 +1,7 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -37,28 +38,25 @@ public sealed interface ConditionValue permits
 
     String type();
 
-    private static Codec<? extends ConditionValue> codecForType(String type) {
+    private static MapCodec<? extends ConditionValue> codecForType(String type) {
         return switch (type) {
-            case "BOOLEAN" -> RecordCodecBuilder.create(instance -> instance.group(
+            case "BOOLEAN" -> RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Codec.BOOL.fieldOf("VALUE").forGetter(value -> ((BooleanValue) value).value())
             ).apply(instance, BooleanValue::new));
-            case "INTEGER" -> RecordCodecBuilder.create(instance -> instance.group(
+            case "INTEGER" -> RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Codec.LONG.fieldOf("VALUE").forGetter(value -> ((IntegerValue) value).value())
             ).apply(instance, IntegerValue::new));
-            case "DECIMAL" -> RecordCodecBuilder.create(instance -> instance.group(
+            case "DECIMAL" -> RecordCodecBuilder.mapCodec(instance -> instance.group(
                     FINITE_DOUBLE.fieldOf("VALUE").forGetter(value -> ((DecimalValue) value).value())
             ).apply(instance, DecimalValue::new));
-            case "STRING" -> RecordCodecBuilder.create(instance -> instance.group(
+            case "STRING" -> RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Codec.STRING.fieldOf("VALUE").forGetter(value -> ((StringValue) value).value())
             ).apply(instance, StringValue::new));
-            case "NULL" -> Codec.unit(NullValue.INSTANCE);
-            case "INPUT" -> RecordCodecBuilder.create(instance -> instance.group(
+            case "NULL" -> MapCodec.unit(NullValue.INSTANCE);
+            case "INPUT" -> RecordCodecBuilder.mapCodec(instance -> instance.group(
                     Codec.STRING.fieldOf("ID").forGetter(value -> ((InputReference) value).id())
             ).apply(instance, InputReference::new));
-            default -> Codec.STRING.flatXmap(
-                    ignored -> DataResult.<ConditionValue>error(() -> "Unknown condition value type: " + type),
-                    ignored -> DataResult.error(() -> "Unknown condition value type: " + type)
-            );
+            default -> MapCodec.<ConditionValue>error(() -> "Unknown condition value type: " + type);
         };
     }
 

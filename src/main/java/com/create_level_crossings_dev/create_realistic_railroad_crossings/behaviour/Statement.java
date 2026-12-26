@@ -2,6 +2,7 @@ package com.create_level_crossings_dev.create_realistic_railroad_crossings.behav
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.Condition;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -16,21 +17,18 @@ public sealed interface Statement permits Statement.If, Statement.Action {
 
     Codec<Statement> CODEC = Codec.recursive("crrc_statement", self ->
             Codec.STRING.dispatch("TYPE", Statement::type, type -> switch (type) {
-                case "IF" -> RecordCodecBuilder.create(instance -> instance.group(
+                case "IF" -> RecordCodecBuilder.mapCodec(instance -> instance.group(
                         Condition.CODEC.fieldOf("CONDITION").forGetter(value -> ((If) value).condition()),
                         self.listOf().fieldOf("THEN").forGetter(value -> ((If) value).thenStatements()),
                         self.listOf().optionalFieldOf("ELSE", List.of()).forGetter(value -> ((If) value).elseStatements())
                 ).apply(instance, If::new));
-                case "ACTION" -> RecordCodecBuilder.create(instance -> instance.group(
+                case "ACTION" -> RecordCodecBuilder.mapCodec(instance -> instance.group(
                         Codec.STRING.fieldOf("ID").forGetter(value -> ((Action) value).id()),
                         Codec.unboundedMap(Codec.STRING, com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition.ConditionValue.CODEC)
                                 .optionalFieldOf("PARAMETERS", Map.of())
                                 .forGetter(value -> ((Action) value).parameters())
                 ).apply(instance, Action::new));
-                default -> Codec.STRING.flatXmap(
-                        ignored -> DataResult.error(() -> "Unknown statement type: " + type),
-                        ignored -> DataResult.error(() -> "Unknown statement type: " + type)
-                );
+                default -> MapCodec.<Statement>error(() -> "Unknown statement type: " + type);
             }).flatXmap(Statement::validate, Statement::validate)
     );
 
