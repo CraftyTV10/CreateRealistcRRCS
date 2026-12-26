@@ -141,6 +141,7 @@ public sealed interface Condition permits
     private static int countNodes(Condition condition, int depth) {
         if (depth > MAX_DEPTH) {
             throw new ConditionEvaluationException(
+                    ConditionEvaluationException.Reason.LIMIT_EXCEEDED,
                     "Condition exceeds maximum depth of " + MAX_DEPTH
             );
         }
@@ -157,7 +158,10 @@ public sealed interface Condition permits
 
     private static void checkDepth(int depth) {
         if (depth > MAX_DEPTH) {
-            throw new ConditionEvaluationException("Condition evaluation exceeded maximum depth of " + MAX_DEPTH);
+            throw new ConditionEvaluationException(
+                    ConditionEvaluationException.Reason.LIMIT_EXCEEDED,
+                    "Condition evaluation exceeded maximum depth of " + MAX_DEPTH
+            );
         }
     }
 
@@ -177,6 +181,7 @@ public sealed interface Condition permits
         }
         if (left.getClass() != right.getClass()) {
             throw new ConditionEvaluationException(
+                    ConditionEvaluationException.Reason.TYPE_MISMATCH,
                     "Cannot compare values of different types: " + left.type() + " and " + right.type()
             );
         }
@@ -192,6 +197,7 @@ public sealed interface Condition permits
             return leftString.value().compareTo(rightString.value());
         }
         throw new ConditionEvaluationException(
+                ConditionEvaluationException.Reason.TYPE_MISMATCH,
                 "Ordered comparison requires two numeric values or two strings; got "
                         + left.type() + " and " + right.type()
         );

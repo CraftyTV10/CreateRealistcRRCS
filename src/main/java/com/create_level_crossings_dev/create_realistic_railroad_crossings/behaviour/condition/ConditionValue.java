@@ -71,11 +71,13 @@ public sealed interface ConditionValue permits
         ConditionValue resolved = resolver.resolve(input.id());
         if (resolved == null) {
             throw new ConditionEvaluationException(
+                    ConditionEvaluationException.Reason.INVALID_VALUE,
                     "Input '" + input.id() + "' resolved to Java null; use NullValue.INSTANCE for explicit null"
             );
         }
         if (resolved instanceof InputReference) {
             throw new ConditionEvaluationException(
+                    ConditionEvaluationException.Reason.INVALID_REFERENCE,
                     "Input '" + input.id() + "' resolved to another input reference"
             );
         }
@@ -147,8 +149,8 @@ public sealed interface ConditionValue permits
     interface InputResolver {
         /**
          * Resolve an identifier to a typed value. Return NullValue.INSTANCE for an
-         * explicit null; throw ConditionEvaluationException when the input is
-         * unknown, unavailable, or cannot be resolved.
+         * explicit null; throw ConditionEvaluationException with UNKNOWN_INPUT,
+         * UNAVAILABLE, or RESOLUTION_ERROR when resolution fails.
          */
         ConditionValue resolve(String id);
     }
