@@ -131,8 +131,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -214,8 +221,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -297,8 +311,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -380,8 +401,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -463,8 +491,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -546,8 +581,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -629,8 +671,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -712,8 +761,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -817,8 +873,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -914,8 +977,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -983,8 +1053,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -1052,8 +1129,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
@@ -1121,8 +1205,15 @@
                   }
                 },
                 "B": {
-                  "TYPE": "INPUT",
-                  "ID": "adjacent_barriers_raised"
+                  "TYPE": "EQUALS",
+                  "LEFT": {
+                    "TYPE": "INPUT",
+                    "ID": "adjacent_barriers_raised"
+                  },
+                  "RIGHT": {
+                    "TYPE": "BOOLEAN",
+                    "VALUE": true
+                  }
                 }
               },
               "actions": [
