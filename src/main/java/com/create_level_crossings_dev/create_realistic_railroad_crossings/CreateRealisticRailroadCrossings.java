@@ -3,6 +3,10 @@ package com.create_level_crossings_dev.create_realistic_railroad_crossings;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.BehaviourRepository;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.BuiltinBehaviourRegistry;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.renderer.BehaviourBlockEntityRenderer;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.CRRCBlockStateProperties;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.DualLightStatus;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.LightLevel;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.TripleLightStatus;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlockEntities;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCBlocks;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.registry.CRRCItems;
@@ -11,11 +15,13 @@ import com.footdablit2310.footlib.api.easy_register.FootEasyRegisterSystem;
 import com.footdablit2310.footlib.api.easy_register.config.TabConfig;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -37,7 +43,10 @@ public class CreateRealisticRailroadCrossings {
         CRRCItems.register();
         BuiltinBehaviourRegistry.register();
         NeoForge.EVENT_BUS.addListener((ServerStartedEvent event) -> BehaviourRepository.load(event.getServer()));
-        if (dist.isClient()) modbus.addListener(CreateRealisticRailroadCrossings::registerRenderers);
+        if (dist.isClient()) {
+            modbus.addListener(CreateRealisticRailroadCrossings::registerRenderers);
+            modbus.addListener(CreateRealisticRailroadCrossings::registerBlockColors);
+        }
         REGISTRAR.registerCreativeTab(new TabConfig(
                 "create_realistic_railroad_crossings_creative_mode_tab",
                 Component.literal(MODNAME), Optional.empty(), true, 96,
@@ -47,5 +56,44 @@ public class CreateRealisticRailroadCrossings {
     @net.neoforged.bus.api.SubscribeEvent
     public static void registerRenderers(final EntityRenderersEvent.@NotNull RegisterRenderers event) {
         event.registerBlockEntityRenderer(CRRCBlockEntities.BEHAVIOUR.get(), BehaviourBlockEntityRenderer::new);
+    }
+
+    public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
+        event.register((state, level, pos, tintIndex) -> dualLightColor(state, tintIndex),
+                CRRCBlocks.Polish.POLISH_SIGNAL_WITH_CROSS_1.get(),
+                CRRCBlocks.Polish.POLISH_SIGNAL_WITH_CROSS_2.get());
+        event.register((state, level, pos, tintIndex) -> tripleLightColor(state, tintIndex),
+                CRRCBlocks.CzSk.AZD71.get(),
+                CRRCBlocks.CzSk.AZD71_WHITE_LIGHT.get());
+    }
+
+    private static int dualLightColor(BlockState state, int tintIndex) {
+        if (!state.hasProperty(CRRCBlockStateProperties.DUAL_LIGHT_STATUS) || tintIndex < 0 || tintIndex > 1) return 0xFFFFFFFF;
+        DualLightStatus status = state.getValue(CRRCBlockStateProperties.DUAL_LIGHT_STATUS);
+        return lightColor(tintIndex == 0 ? status.leftRed() : status.rightRed(), false);
+    }
+
+    private static int tripleLightColor(BlockState state, int tintIndex) {
+        if (!state.hasProperty(CRRCBlockStateProperties.TRIPLE_LIGHT_STATUS) || tintIndex < 0 || tintIndex > 2) return 0xFFFFFFFF;
+        TripleLightStatus status = state.getValue(CRRCBlockStateProperties.TRIPLE_LIGHT_STATUS);
+        LightLevel light = switch (tintIndex) {
+            case 0 -> status.leftRed();
+            case 1 -> status.rightRed();
+            default -> status.white();
+        };
+        return lightColor(light, tintIndex == 2);
+    }
+
+    private static int lightColor(LightLevel level, boolean white) {
+        if (white) return switch (level) {
+            case OFF -> 0xFF696969;
+            case DIM -> 0xFFB4B4B4;
+            case ON -> 0xFFFFFFFF;
+        };
+        return switch (level) {
+            case OFF -> 0xFF690000;
+            case DIM -> 0xFFB40000;
+            case ON -> 0xFFFF0000;
+        };
     }
 }

@@ -20,7 +20,7 @@ Per-instance timers are started and stopped by registered actions. The built-in 
 
 Built-in inputs: `redstone_power`, `game_time`, `block_id`, `is_powered`, `block_below_id`, `block_above_id`, `timer_remaining:<id>`, and `variable:<id>`.
 
-Built-in actions: `set_boolean_property`, `set_enum_property`, `set_block_state`, `set_variable`, `start_timer`, `stop_timer`, `start_animation`, and `play_sound`.
+Built-in actions: `set_boolean_property`, `set_enum_property`, `set_light_component`, `set_block_state`, `set_variable`, `start_timer`, `stop_timer`, `start_animation`, and `play_sound`.
 
 - `InputRegistry.register(id, resolver)` registers a typed runtime input.
 - `ActionRegistry.register(id, handler)` registers a side-effecting operation.
@@ -34,7 +34,7 @@ Registries are populated during mod initialization, before definitions are loade
 
 All seven existing Polish and Czech/Slovak blocks use one `BehaviourBlockEntity` registration and one FootLib animated renderer. Rotation remains provided by FootLib. Neighbour notifications enter the generic runtime instead of country-specific ticking code.
 
-The former country-specific block entities and renderers are removed. Light-status blockstate properties remain, but the previous per-country light tint renderers are gone; dynamic light tinting still needs a generic rendering contract.
+The former country-specific block entities and renderers are removed. Light tinting is registered through the normal block-colour handler and uses the existing dual/triple light-state properties.
 
 ## Limits
 

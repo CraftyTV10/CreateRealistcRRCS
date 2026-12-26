@@ -83,7 +83,15 @@ public final class BuiltinBehaviourRegistry {
             context.variables().put("light_left_red", left.name());
             context.variables().put("light_right_red", right.name());
             context.variables().put("light_white", white.name());
-            TripleLightStatus status = TripleLightStatus.of(left, right, white);
+            // The model's enum has combined red+white DIM variants, but no combined ON variants.
+            LightLevel renderedWhite = white == LightLevel.ON && (left != LightLevel.OFF || right != LightLevel.OFF)
+                    ? LightLevel.DIM : white;
+            TripleLightStatus status;
+            try {
+                status = TripleLightStatus.of(left, right, renderedWhite);
+            } catch (IllegalArgumentException exception) {
+                throw new BehaviourExecutionException("Unsupported red/white light combination", exception);
+            }
             var next = context.blockState().setValue(CRRCBlockStateProperties.TRIPLE_LIGHT_STATUS, status);
             if (next != context.blockState()) context.level().setBlock(context.position(), next, 3);
             context.blockEntity().setChanged();
