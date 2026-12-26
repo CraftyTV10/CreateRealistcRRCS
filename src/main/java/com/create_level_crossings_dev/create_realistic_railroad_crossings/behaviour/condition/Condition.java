@@ -1,7 +1,6 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -82,76 +81,76 @@ public sealed interface Condition permits
     }
 
     private static Codec<Condition> createCodec(Codec<Condition> self) {
-        return Codec.STRING.dispatch(
+        return Codec.STRING.partialDispatch(
                 "TYPE",
                 Condition::type,
                 type -> switch (type) {
-                    case "AND" -> binaryGateCodec(self, And::new, And::a, And::b);
-                    case "OR" -> binaryGateCodec(self, Or::new, Or::a, Or::b);
-                    case "XOR" -> binaryGateCodec(self, Xor::new, Xor::a, Xor::b);
-                    case "NAND" -> binaryGateCodec(self, Nand::new, Nand::a, Nand::b);
-                    case "NOR" -> binaryGateCodec(self, Nor::new, Nor::a, Nor::b);
-                    case "XNOR" -> binaryGateCodec(self, Xnor::new, Xnor::a, Xnor::b);
-                    case "NOT" -> unaryGateCodec(self, Not::new, Not::input);
-                    case "EQUALS" -> binaryValueCodec(Equals::new, Equals::left, Equals::right);
-                    case "NOT_EQUALS" -> binaryValueCodec(NotEquals::new, NotEquals::left, NotEquals::right);
-                    case "GREATER_THAN" -> binaryValueCodec(GreaterThan::new, GreaterThan::left, GreaterThan::right);
-                    case "GREATER_THAN_OR_EQUALS" -> binaryValueCodec(
+                    case "AND" -> DataResult.success(binaryGateCodec(self, And::new, And::a, And::b));
+                    case "OR" -> DataResult.success(binaryGateCodec(self, Or::new, Or::a, Or::b));
+                    case "XOR" -> DataResult.success(binaryGateCodec(self, Xor::new, Xor::a, Xor::b));
+                    case "NAND" -> DataResult.success(binaryGateCodec(self, Nand::new, Nand::a, Nand::b));
+                    case "NOR" -> DataResult.success(binaryGateCodec(self, Nor::new, Nor::a, Nor::b));
+                    case "XNOR" -> DataResult.success(binaryGateCodec(self, Xnor::new, Xnor::a, Xnor::b));
+                    case "NOT" -> DataResult.success(unaryGateCodec(self, Not::new, Not::input));
+                    case "EQUALS" -> DataResult.success(binaryValueCodec(Equals::new, Equals::left, Equals::right));
+                    case "NOT_EQUALS" -> DataResult.success(binaryValueCodec(NotEquals::new, NotEquals::left, NotEquals::right));
+                    case "GREATER_THAN" -> DataResult.success(binaryValueCodec(GreaterThan::new, GreaterThan::left, GreaterThan::right));
+                    case "GREATER_THAN_OR_EQUALS" -> DataResult.success(binaryValueCodec(
                             GreaterThanOrEquals::new,
                             GreaterThanOrEquals::left,
                             GreaterThanOrEquals::right
-                    );
-                    case "LESS_THAN" -> binaryValueCodec(LessThan::new, LessThan::left, LessThan::right);
-                    case "LESS_THAN_OR_EQUALS" -> binaryValueCodec(
+                    ));
+                    case "LESS_THAN" -> DataResult.success(binaryValueCodec(LessThan::new, LessThan::left, LessThan::right));
+                    case "LESS_THAN_OR_EQUALS" -> DataResult.success(binaryValueCodec(
                             LessThanOrEquals::new,
                             LessThanOrEquals::left,
                             LessThanOrEquals::right
-                    );
-                    case "IS_NULL" -> unaryValueCodec(IsNull::new, IsNull::value);
-                    case "IS_NOT_NULL" -> unaryValueCodec(IsNotNull::new, IsNotNull::value);
-                    default -> MapCodec.<Condition>error(() -> "Unknown condition type: " + type);
+                    ));
+                    case "IS_NULL" -> DataResult.success(unaryValueCodec(IsNull::new, IsNull::value));
+                    case "IS_NOT_NULL" -> DataResult.success(unaryValueCodec(IsNotNull::new, IsNotNull::value));
+                    default -> DataResult.error(() -> "Unknown condition type: " + type);
                 }
         );
     }
 
-    private static <T extends Condition> MapCodec<T> binaryGateCodec(
+    private static <T extends Condition> Codec<T> binaryGateCodec(
             Codec<Condition> child,
             BiFunction<Condition, Condition, T> factory,
             Function<T, Condition> aGetter,
             Function<T, Condition> bGetter
     ) {
-        return RecordCodecBuilder.mapCodec(instance -> instance.group(
+        return RecordCodecBuilder.create(instance -> instance.group(
                 child.fieldOf("A").forGetter(aGetter),
                 child.fieldOf("B").forGetter(bGetter)
         ).apply(instance, factory));
     }
 
-    private static <T extends Condition> MapCodec<T> unaryGateCodec(
+    private static <T extends Condition> Codec<T> unaryGateCodec(
             Codec<Condition> child,
             Function<Condition, T> factory,
             Function<T, Condition> inputGetter
     ) {
-        return RecordCodecBuilder.mapCodec(instance -> instance.group(
+        return RecordCodecBuilder.create(instance -> instance.group(
                 child.fieldOf("INPUT").forGetter(inputGetter)
         ).apply(instance, factory));
     }
 
-    private static <T extends Condition> MapCodec<T> binaryValueCodec(
+    private static <T extends Condition> Codec<T> binaryValueCodec(
             BiFunction<ConditionValue, ConditionValue, T> factory,
             Function<T, ConditionValue> leftGetter,
             Function<T, ConditionValue> rightGetter
     ) {
-        return RecordCodecBuilder.mapCodec(instance -> instance.group(
+        return RecordCodecBuilder.create(instance -> instance.group(
                 ConditionValue.CODEC.fieldOf("LEFT").forGetter(leftGetter),
                 ConditionValue.CODEC.fieldOf("RIGHT").forGetter(rightGetter)
         ).apply(instance, factory));
     }
 
-    private static <T extends Condition> MapCodec<T> unaryValueCodec(
+    private static <T extends Condition> Codec<T> unaryValueCodec(
             Function<ConditionValue, T> factory,
             Function<T, ConditionValue> valueGetter
     ) {
-        return RecordCodecBuilder.mapCodec(instance -> instance.group(
+        return RecordCodecBuilder.create(instance -> instance.group(
                 ConditionValue.CODEC.fieldOf("VALUE").forGetter(valueGetter)
         ).apply(instance, factory));
     }
