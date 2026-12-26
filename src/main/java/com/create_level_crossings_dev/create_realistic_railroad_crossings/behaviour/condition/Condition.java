@@ -107,7 +107,7 @@ public sealed interface Condition permits
     ) {
         return RecordCodecBuilder.create(instance -> instance.group(
                 child.fieldOf("INPUT").forGetter(inputGetter)
-        ).apply(instance, factory::create));
+        ).apply(instance, factory));
     }
 
     private static <T extends Condition> Codec<T> binaryValueCodec(
@@ -118,7 +118,7 @@ public sealed interface Condition permits
         return RecordCodecBuilder.create(instance -> instance.group(
                 ConditionValue.CODEC.fieldOf("LEFT").forGetter(leftGetter),
                 ConditionValue.CODEC.fieldOf("RIGHT").forGetter(rightGetter)
-        ).apply(instance, factory::create));
+        ).apply(instance, factory));
     }
 
     private static <T extends Condition> Codec<T> unaryValueCodec(
@@ -127,7 +127,7 @@ public sealed interface Condition permits
     ) {
         return RecordCodecBuilder.create(instance -> instance.group(
                 ConditionValue.CODEC.fieldOf("VALUE").forGetter(valueGetter)
-        ).apply(instance, factory::create));
+        ).apply(instance, factory));
     }
 
     private static DataResult<Condition> validateLimits(Condition condition) {
