@@ -7,6 +7,7 @@ import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundInstance;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -27,7 +28,7 @@ final class PolishSignalLoopSound extends AbstractTickableSoundInstance {
         this.delay = 0;
         this.volume = 1.0F;
         this.pitch = 1.0F;
-        this.attenuation = Attenuation.LINEAR;
+        this.attenuation = SoundInstance.Attenuation.LINEAR;
         moveToBlock();
     }
 
