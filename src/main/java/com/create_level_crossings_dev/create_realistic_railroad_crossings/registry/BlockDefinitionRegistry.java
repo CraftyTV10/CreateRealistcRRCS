@@ -8,7 +8,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.Pack;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -209,7 +208,7 @@ public final class BlockDefinitionRegistry {
 
     public static void registerItems(RegisterEvent event) {
         event.register(Registries.ITEM, helper -> BLOCKS.forEach((id, block) -> {
-            Item.Properties properties = new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
+            Item.Properties properties = new Item.Properties();
             helper.register(id, new BlockItem(block, properties));
         }));
     }
