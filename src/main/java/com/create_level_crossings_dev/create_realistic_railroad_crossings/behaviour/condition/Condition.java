@@ -1,6 +1,7 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.condition;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
@@ -113,44 +114,44 @@ public sealed interface Condition permits
         );
     }
 
-    private static <T extends Condition> Codec<T> binaryGateCodec(
+    private static <T extends Condition> MapCodec<T> binaryGateCodec(
             Codec<Condition> child,
             BiFunction<Condition, Condition, T> factory,
             Function<T, Condition> aGetter,
             Function<T, Condition> bGetter
     ) {
-        return RecordCodecBuilder.create(instance -> instance.group(
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(
                 child.fieldOf("A").forGetter(aGetter),
                 child.fieldOf("B").forGetter(bGetter)
         ).apply(instance, factory));
     }
 
-    private static <T extends Condition> Codec<T> unaryGateCodec(
+    private static <T extends Condition> MapCodec<T> unaryGateCodec(
             Codec<Condition> child,
             Function<Condition, T> factory,
             Function<T, Condition> inputGetter
     ) {
-        return RecordCodecBuilder.create(instance -> instance.group(
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(
                 child.fieldOf("INPUT").forGetter(inputGetter)
         ).apply(instance, factory));
     }
 
-    private static <T extends Condition> Codec<T> binaryValueCodec(
+    private static <T extends Condition> MapCodec<T> binaryValueCodec(
             BiFunction<ConditionValue, ConditionValue, T> factory,
             Function<T, ConditionValue> leftGetter,
             Function<T, ConditionValue> rightGetter
     ) {
-        return RecordCodecBuilder.create(instance -> instance.group(
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ConditionValue.CODEC.fieldOf("LEFT").forGetter(leftGetter),
                 ConditionValue.CODEC.fieldOf("RIGHT").forGetter(rightGetter)
         ).apply(instance, factory));
     }
 
-    private static <T extends Condition> Codec<T> unaryValueCodec(
+    private static <T extends Condition> MapCodec<T> unaryValueCodec(
             Function<ConditionValue, T> factory,
             Function<T, ConditionValue> valueGetter
     ) {
-        return RecordCodecBuilder.create(instance -> instance.group(
+        return RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ConditionValue.CODEC.fieldOf("VALUE").forGetter(valueGetter)
         ).apply(instance, factory));
     }
