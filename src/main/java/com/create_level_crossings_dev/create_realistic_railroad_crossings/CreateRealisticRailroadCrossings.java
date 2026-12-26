@@ -59,7 +59,7 @@ public class CreateRealisticRailroadCrossings {
     }
 
     public static void registerRenderers(final EntityRenderersEvent.@NotNull RegisterRenderers event) {
-        event.registerBlockEntityRenderer(CRRCBlockEntities.BEHAVIOUR.get(), BehaviourBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(CRRCBlockEntities.BEHAVIOUR, BehaviourBlockEntityRenderer::new);
     }
 
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
