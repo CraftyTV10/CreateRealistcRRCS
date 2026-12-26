@@ -43,7 +43,7 @@
                   "PARAMETERS": {
                     "sound": {
                       "TYPE": "STRING",
-                      "VALUE": "create_realistic_railroad_crossings:polish_rail_crossing"
+                      "VALUE": "create_realistic_railroad_crossings:polish_crossing_with_cross"
                     }
                   }
                 }
@@ -552,7 +552,7 @@
                   "PARAMETERS": {
                     "sound": {
                       "TYPE": "STRING",
-                      "VALUE": "create_realistic_railroad_crossings:polish_rail_crossing"
+                      "VALUE": "create_realistic_railroad_crossings:polish_crossing_with_cross"
                     }
                   }
                 }
