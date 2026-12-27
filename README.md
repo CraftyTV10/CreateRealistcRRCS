@@ -4,9 +4,9 @@ A Create addon focused on railway-crossing equipment and signalling. The project
 
 ## Architecture
 
-Blocks are registered from immutable startup block definitions. Definitions are stored using datapack-style resource paths:
+Blocks are registered from immutable startup block definitions. Definitions use datapack-style resource paths:
 
-`data/<namespace>/block_definitions/<block_path>.json`
+`data/<namespace>/block_definitions/<path>.json`
 
 Unlike ordinary world datapacks, these definitions are discovered before NeoForge's block registry events. External packs are loaded from:
 
@@ -16,11 +16,14 @@ This allows a pack to introduce new block registry IDs in its own namespace. Blo
 
 The same external pack can also provide normal data resources and client assets. Those resources are offered to the regular server-data and client-resource pack systems and follow their normal reload lifecycle. Reloading assets does not alter registered block definitions.
 
+CRRC-handled JSON is associated with a root-level `.crrcmeta` file. It declares metadata format version 1, the pack namespace, and optional string environment variables. Variables use `${NAME}` syntax in JSON string values of CRRC-handled files only. Vanilla-handled resources are not interpolated.
+
 All blocks use a shared generic block implementation and block entity. Their behaviour is described separately in JSON and interpreted by a server-side runtime. Java registers the available inputs and actions; JSON composes them without supplying executable code.
 
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [CRRC metadata and environment variables](docs/crrcmeta.md)
 - [Blocks and block-definition packs](docs/blocks.md)
 - [Behaviour engine](docs/behaviour-engine.md)
 - [Polish railway equipment](docs/polish.md)

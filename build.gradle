@@ -14,6 +14,29 @@ tasks.named('wrapper', Wrapper).configure {
 version = mod_version
 group = mod_group_id
 
+
+def crrcDatagenOutput = layout.buildDirectory.dir('generated/resources/crrc')
+def crrcDatagenPython = providers.gradleProperty('datagenPython')
+        .orElse(providers.environmentVariable('DATAGEN_PYTHON'))
+        .orElse(file('.venv/bin/python').exists() ? file('.venv/bin/python').absolutePath : 'python3')
+
+sourceSets.main.resources.srcDir(crrcDatagenOutput)
+
+tasks.register('generateCrrcResources', Exec) {
+    group = 'build'
+    description = 'Generate supported CRRC resources with MCDatagenPyCRRC.'
+    inputs.files(fileTree('datagen') { include '**/*.py' })
+    outputs.dir(crrcDatagenOutput)
+    commandLine crrcDatagenPython.get(),
+            file('datagen/generate.py').absolutePath,
+            '--output',
+            crrcDatagenOutput.get().asFile.absolutePath
+}
+
+tasks.named('processResources') {
+    dependsOn tasks.named('generateCrrcResources')
+}
+
 sourceSets.main.resources {
     srcDir('src/generated/resources')
 

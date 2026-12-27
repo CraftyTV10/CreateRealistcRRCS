@@ -12,11 +12,19 @@ Block definitions are discovered by `BlockDefinitionRegistry` during mod initial
 
 `config/create_realistic_railroad_crossings/blockpacks/<pack_name>/data/<namespace>/block_definitions/`
 
-The relative JSON path becomes the block registry path. The containing data directory supplies the namespace. The loader validates all definitions before the registry events register their blocks and block items.
+The relative JSON path becomes the block registry path. The containing data directory supplies the namespace. The loader reads the source pack's root `.crrcmeta`, applies its environment to CRRC block-definition JSON string values, validates all definitions, and then registers blocks and block items.
 
 The resulting registry entries and block-state property sets are fixed for the server session. The block-definition loader is not a datapack reload listener. A restart is required to apply definition changes.
 
-External pack directories are also offered to the normal server-data and client-resource pack repositories. This is separate from block registration: assets and ordinary pack resources can reload, but cannot mutate an already registered block.
+External pack directories are also offered to the normal server-data and client-resource pack repositories. This is separate from block registration: assets and ordinary pack resources can reload, but cannot mutate an already registered block. Environment substitution does not run on vanilla-handled resources.
+
+## CRRC metadata
+
+`.crrcmeta` is a root-level JSON file with required `format_version` and `namespace` fields and an optional `environment` object. The Java implementation currently accepts exactly metadata format version `1`.
+
+Environment variables are string-to-string entries. CRRC substitutes `${NAME}` in JSON string values in block definitions and behaviour definitions. Substitution recurses through objects and arrays, but does not modify object keys or non-string JSON values. Undefined variables fail loading.
+
+See [CRRC metadata](crrcmeta.md) for the full schema and examples.
 
 ## Generic block entities and rendering
 

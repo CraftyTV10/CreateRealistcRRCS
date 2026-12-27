@@ -1,9 +1,0 @@
-{
-  "id": "polish_gate_long",
-  "destroy_time": 3,
-  "explosion_resistance": 5,
-  "no_occlusion": true,
-  "properties": {
-    "powered": "false"
-  }
-}
