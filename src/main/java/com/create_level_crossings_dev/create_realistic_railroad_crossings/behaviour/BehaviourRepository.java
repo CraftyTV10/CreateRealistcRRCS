@@ -24,10 +24,8 @@ public final class BehaviourRepository {
     public static void load(MinecraftServer server) {
         Map<ResourceLocation, BehaviourDefinition> loaded = new HashMap<>();
         Map<String, CrrcMetadata> metadataByPack = CrrcMetadata.loadSelectedPacks(server);
-        server.getResourceManager().listResourceStacks("crrc_behaviours",
-                location -> location.getPath().endsWith(".json")).forEach((file, resources) -> {
-            if (resources.isEmpty()) return;
-            var resource = resources.get(resources.size() - 1);
+        server.getResourceManager().listResources("crrc_behaviours",
+                location -> location.getPath().endsWith(".json")).forEach((file, resource) -> {
             String path = file.getPath();
             ResourceLocation id = ResourceLocation.fromNamespaceAndPath(
                     file.getNamespace(),
