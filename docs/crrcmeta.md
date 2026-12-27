@@ -2,7 +2,7 @@
 
 CRRC-handled data packs use a JSON metadata file named `.crrcmeta` at the **root of the pack**. The extension is custom, but the file contents are ordinary JSON.
 
-The file identifies the pack namespace and declares optional environment variables that can be substituted into CRRC-handled JSON resources.
+The file declares a namespace string and optional environment variables that can be substituted into CRRC-handled JSON resources. The current reader validates the namespace field, but resource namespaces and registry IDs are still taken from their actual resource paths; the metadata value does not rewrite or override them.
 
 ## Format
 
