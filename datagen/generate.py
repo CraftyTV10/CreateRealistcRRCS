@@ -21,7 +21,8 @@ from mc_datagen_py_crrc import (
 )
 from mc_datagen_py_crrc.advanced import RawCondition, RawStatement
 
-from assets import BLOCKS, BEHAVIOURS, BLOCKSTATES, ITEM_MODELS
+from assets import BLOCKSTATES, ITEM_MODELS
+from crrc_data import BLOCKS, BEHAVIOURS
 
 NAMESPACE = "create_realistic_railroad_crossings"
 
