@@ -23,6 +23,7 @@ public final class BehaviourRepository {
 
     public static void load(MinecraftServer server) {
         Map<ResourceLocation, BehaviourDefinition> loaded = new HashMap<>();
+        Map<String, CrrcMetadata> metadataByPack = CrrcMetadata.loadSelectedPacks(server);
         server.getResourceManager().listResources("crrc_behaviours",
                 location -> location.getPath().endsWith(".json")).forEach((file, resource) -> {
             String path = file.getPath();
@@ -31,7 +32,12 @@ public final class BehaviourRepository {
                     path.substring("crrc_behaviours/".length(), path.length() - ".json".length())
             );
             try (Reader reader = resource.openAsReader()) {
-                JsonElement json = JsonParser.parseReader(reader);
+                CrrcMetadata metadata = metadataByPack.get(resource.sourcePackId());
+                if (metadata == null) {
+                    throw new IllegalArgumentException("Datapack '" + resource.sourcePackId()
+                            + "' contains CRRRC behaviour data but has no root .crrcmeta file");
+                }
+                JsonElement json = CrrcMetadata.substitute(JsonParser.parseReader(reader), metadata.environment());
                 validateDefinitionJson(json, id);
                 BehaviourDefinition definition = BehaviourDefinition.CODEC.parse(JsonOps.INSTANCE, json)
                         .resultOrPartial(message -> CreateRealisticRailroadCrossings.LOGGER.error(
