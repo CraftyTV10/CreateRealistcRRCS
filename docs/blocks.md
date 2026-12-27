@@ -15,6 +15,7 @@ config/
 └── create_realistic_railroad_crossings/
     └── blockpacks/
         └── polish_railways/
+            ├── .crrcmeta
             ├── pack.mcmeta
             ├── data/
             │   └── polish_railways/
@@ -36,7 +37,7 @@ The example definition registers:
 
 A pack may contain more than one namespace, and each namespace may contain multiple block definitions. Definition files may be nested below `block_definitions/`; their relative path, without `.json`, becomes the block path.
 
-A pack directory must contain a `data/` directory to be discovered by the current loader. If `pack.mcmeta` is missing, CRRC creates basic metadata for the pack. Supplying your own metadata is recommended when you need a custom description or pack-format settings.
+A pack directory must contain a `data/` directory to be discovered by the current loader. If `pack.mcmeta` is missing, CRRC creates basic Minecraft pack metadata. A root-level `.crrcmeta` is also required for an external block pack with a `data/` directory. It supplies the CRRC metadata format version, namespace, and optional environment variables. See [CRRC metadata](crrcmeta.md).
 
 ## Block definition format
 
@@ -86,9 +87,10 @@ Unqualified IDs in `signal_above` are resolved against the namespace of the bloc
 
 The current property registry supports:
 
+- `facing`
+- `horizontal_facing`
 - `powered`
 - `has_barrier`
-- `crossbuck_count`
 - `dual_light_status`
 - `triple_light_status`
 
@@ -106,6 +108,7 @@ Definitions are checked during startup. The loader rejects:
 - Unknown block-state property names or invalid property defaults.
 - Negative destroy time or explosion resistance.
 - A signal source without a `signal_above` target list.
+- Undefined environment variables or invalid `.crrcmeta` metadata.
 
 A validation failure prevents successful block-definition loading. Check the startup log for the offending file and field.
 
@@ -116,10 +119,11 @@ NeoForge registers blocks before it loads a world's ordinary datapacks. A normal
 The lifecycle is:
 
 1. Mod initialization discovers built-in and external definition files.
-2. Definitions are parsed and validated.
-3. NeoForge registry events register the block and its block item.
-4. The registries become fixed for the session.
-5. The server starts and loads the behaviour repository.
+2. Each source's `.crrcmeta` environment is applied to its block-definition JSON.
+3. Definitions are parsed and validated.
+4. NeoForge registry events register the block and its block item.
+5. The registries become fixed for the session.
+6. The server starts and loads the behaviour repository.
 
 **Block definitions are not reloadable.** A datapack `/reload` does not add, modify, or remove blocks, properties, or registry IDs. Restart the game/server after changing block definitions.
 
@@ -136,7 +140,7 @@ For example, assets belong under:
 - `assets/<namespace>/textures/`
 - `assets/<namespace>/lang/`
 
-These resources use the normal resource/data pack lifecycle. They may reload independently, but a resource reload cannot change the block registry or the state properties declared at startup.
+These resources use the normal resource/data pack lifecycle. They may reload independently, but a resource reload cannot change the block registry or the state properties declared at startup. Environment substitution is not applied to these vanilla-handled resources.
 
 ## Current built-in blocks
 
