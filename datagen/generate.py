@@ -94,7 +94,7 @@ def generate(output: Path) -> None:
             machines.append(StateMachine(machine["id"], machine["initial_state"], states))
 
         behaviour = Behaviour(
-            behaviour_id,
+            source["id"],
             on_tick=[RawStatement(statement) for statement in source.get("on_tick", [])],
             on_neighbour_changed=[
                 RawStatement(statement)
