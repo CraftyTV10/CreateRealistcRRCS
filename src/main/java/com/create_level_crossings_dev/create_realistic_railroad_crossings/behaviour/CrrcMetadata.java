@@ -9,6 +9,10 @@ import net.minecraft.server.packs.repository.Pack;
 
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.IOException;
+import java.io.Reader;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
@@ -47,6 +51,12 @@ public record CrrcMetadata(String namespace, Map<String, String> environment) {
             }
         }
         return Map.copyOf(metadata);
+    }
+
+    public static CrrcMetadata read(Path path, String packId) throws IOException {
+        try (Reader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
+            return parse(JsonParser.parseReader(reader), packId);
+        }
     }
 
     private static CrrcMetadata parse(JsonElement element, String packId) {
