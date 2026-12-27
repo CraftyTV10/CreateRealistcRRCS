@@ -1,6 +1,7 @@
 package com.create_level_crossings_dev.create_realistic_railroad_crossings.registry;
 
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.CreateRealisticRailroadCrossings;
+import com.create_level_crossings_dev.create_realistic_railroad_crossings.behaviour.CrrcMetadata;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.BehaviourBlock;
 import com.create_level_crossings_dev.create_realistic_railroad_crossings.blocks.state_properties.BlockPropertyRegistry;
 import com.google.gson.JsonElement;
@@ -56,7 +57,10 @@ public final class BlockDefinitionRegistry {
             Path builtIn = ModList.get().getModFileById(CreateRealisticRailroadCrossings.MODID)
                     .getFile().findResource("data", CreateRealisticRailroadCrossings.MODID, DIRECTORY);
             if (Files.isDirectory(builtIn)) {
-                loadDefinitionDirectory(builtIn, CreateRealisticRailroadCrossings.MODID);
+                Path metadataPath = ModList.get().getModFileById(CreateRealisticRailroadCrossings.MODID)
+                        .getFile().findResource(".crrcmeta");
+                CrrcMetadata metadata = CrrcMetadata.read(metadataPath, CreateRealisticRailroadCrossings.MODID);
+                loadDefinitionDirectory(builtIn, CreateRealisticRailroadCrossings.MODID, metadata.environment());
             }
 
             try (var packs = Files.list(EXTERNAL_PACKS)) {
@@ -64,12 +68,15 @@ public final class BlockDefinitionRegistry {
                     Path data = pack.resolve("data");
                     if (!Files.isDirectory(data)) continue;
                     ensurePackMetadata(pack);
+                    CrrcMetadata metadata = CrrcMetadata.read(
+                            pack.resolve(".crrcmeta"), pack.getFileName().toString());
                     PACK_DIRECTORIES.add(pack);
                     try (var namespaces = Files.list(data)) {
                         for (Path namespace : namespaces.filter(Files::isDirectory).sorted().toList()) {
                             Path definitions = namespace.resolve(DIRECTORY);
                             if (Files.isDirectory(definitions)) {
-                                loadDefinitionDirectory(definitions, namespace.getFileName().toString());
+                                loadDefinitionDirectory(definitions, namespace.getFileName().toString(),
+                                        metadata.environment());
                             }
                         }
                     }
@@ -102,7 +109,8 @@ public final class BlockDefinitionRegistry {
         }
     }
 
-    private static void loadDefinitionDirectory(Path directory, String namespace) throws IOException {
+    private static void loadDefinitionDirectory(Path directory, String namespace,
+                                                Map<String, String> environment) throws IOException {
         if (!namespace.matches("[a-z0-9_.-]+")) {
             throw new IllegalArgumentException("Invalid block-pack namespace: " + namespace);
         }
@@ -115,7 +123,7 @@ public final class BlockDefinitionRegistry {
                 ResourceLocation id = ResourceLocation.tryParse(namespace + ":" + resourcePath);
                 if (id == null) throw new IllegalArgumentException("Invalid block ID from " + file);
                 try (Reader reader = Files.newBufferedReader(file)) {
-                    JsonElement parsed = JsonParser.parseReader(reader);
+                    JsonElement parsed = CrrcMetadata.substitute(JsonParser.parseReader(reader), environment);
                     Definition definition = parseDefinition(parsed, id, file);
                     if (DEFINITIONS.putIfAbsent(id, definition) != null) {
                         throw new IllegalArgumentException("Duplicate block definition ID: " + id);
