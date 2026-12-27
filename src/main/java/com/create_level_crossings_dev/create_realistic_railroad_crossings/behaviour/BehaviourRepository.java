@@ -32,9 +32,9 @@ public final class BehaviourRepository {
                     path.substring("crrc_behaviours/".length(), path.length() - ".json".length())
             );
             try (Reader reader = resource.openAsReader()) {
-                CrrcMetadata metadata = metadataByPack.get(resource.getSourcePackId());
+                CrrcMetadata metadata = metadataByPack.get(resource.sourcePackId());
                 if (metadata == null) {
-                    throw new IllegalArgumentException("Datapack '" + resource.getSourcePackId()
+                    throw new IllegalArgumentException("Datapack '" + resource.sourcePackId()
                             + "' contains CRRRC behaviour data but has no root .crrcmeta file");
                 }
                 JsonElement json = CrrcMetadata.substitute(JsonParser.parseReader(reader), metadata.environment());
