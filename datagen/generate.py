@@ -104,7 +104,7 @@ def generate(output: Path) -> None:
         )
         behaviour.write(project)
         write_checked(
-            output / "data" / NAMESPACE / "crrc_behaviours" / f"{behaviour_id.split(':', 1)[1]}.json",
+            output / "data" / NAMESPACE / "crrc_behaviours" / f"{source['id'].split(':', 1)[1]}.json",
             behaviour.to_json(),
         )
 
